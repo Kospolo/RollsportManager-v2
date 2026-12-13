@@ -56,3 +56,4 @@ apps/ios/build/
 
 # Transiente Workflow-Worktrees (Claude Code)
 .claude/worktrees/
+deploy/*.vor-netzfix-*
