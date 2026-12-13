@@ -246,7 +246,7 @@ export const platformSettingsSchema = z
     smtp: platformSmtpSchema,
     legal: platformLegalSchema,
     content: platformContentSchema,
-    feature_flags: z.record(z.boolean()),
+    feature_flags: z.record(z.string(), z.boolean()),
     billing: platformBillingSchema,
     updated_at: timestamp,
   })
@@ -297,7 +297,7 @@ export const platformSettingsPatchSchema = z
     smtp: platformSmtpPatchSchema.optional(),
     legal: platformLegalPatchSchema.optional(),
     content: platformContentPatchSchema.optional(),
-    feature_flags: z.record(z.boolean()).optional(),
+    feature_flags: z.record(z.string(), z.boolean()).optional(),
     billing: platformBillingPatchSchema.optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'empty update' })

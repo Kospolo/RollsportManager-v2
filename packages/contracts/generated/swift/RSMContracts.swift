@@ -468,16 +468,16 @@ public enum PlatformRoutineRowStatus: String, Codable, CaseIterable, Sendable, E
     case archived = "archived"
 }
 
-/// Inline enum of PlatformSystemHealth.status (hoisted by codegen).
-public enum PlatformSystemHealthStatus: String, Codable, CaseIterable, Sendable, Equatable {
-    case ok = "ok"
-}
-
 /// Inline enum of PlatformSystem.auth_mode (hoisted by codegen).
 public enum PlatformSystemAuthMode: String, Codable, CaseIterable, Sendable, Equatable {
     case dev = "dev"
     case selfhosted = "selfhosted"
     case prod = "prod"
+}
+
+/// Inline enum of PlatformSystemHealth.status (hoisted by codegen).
+public enum PlatformSystemHealthStatus: String, Codable, CaseIterable, Sendable, Equatable {
+    case ok = "ok"
 }
 
 /// Inline enum of EventRideUpdate.status (hoisted by codegen).
@@ -972,6 +972,32 @@ public struct ClubUpdate: Codable, Equatable, Sendable {
     }
 }
 
+public struct ClubRegistrationResult: Codable, Equatable, Sendable {
+    public var club: Club
+    public var member: ClubMember
+    public var joinCode: String
+    public var trialEndsAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case club
+        case member
+        case joinCode = "join_code"
+        case trialEndsAt = "trial_ends_at"
+    }
+
+    public init(
+        club: Club,
+        member: ClubMember,
+        joinCode: String,
+        trialEndsAt: String
+    ) {
+        self.club = club
+        self.member = member
+        self.joinCode = joinCode
+        self.trialEndsAt = trialEndsAt
+    }
+}
+
 public struct ClubMember: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -1067,32 +1093,6 @@ public struct ClubMember: Codable, Equatable, Sendable {
         self.profileVisibility = profileVisibility
         self.createdAt = createdAt
         self.updatedAt = updatedAt
-    }
-}
-
-public struct ClubRegistrationResult: Codable, Equatable, Sendable {
-    public var club: Club
-    public var member: ClubMember
-    public var joinCode: String
-    public var trialEndsAt: String
-
-    enum CodingKeys: String, CodingKey {
-        case club
-        case member
-        case joinCode = "join_code"
-        case trialEndsAt = "trial_ends_at"
-    }
-
-    public init(
-        club: Club,
-        member: ClubMember,
-        joinCode: String,
-        trialEndsAt: String
-    ) {
-        self.club = club
-        self.member = member
-        self.joinCode = joinCode
-        self.trialEndsAt = trialEndsAt
     }
 }
 
@@ -1647,6 +1647,92 @@ public struct InvitationAcceptInput: Codable, Equatable, Sendable {
     }
 }
 
+public struct MemberProfile: Codable, Equatable, Sendable {
+    public var member: ClubMember
+    public var contactVisible: Bool
+    public var adminContactVisible: Bool
+    public var selfProfileVisible: Bool
+    public var joinedOnVisible: Bool
+    public var roles: [MemberRoleRef]
+    public var departments: [MemberDepartmentRef]
+    public var routines: [Routine]?
+    public var competition: MemberProfileCompetition?
+    public var achievements: [Achievement]?
+    public var attendance: [Attendance]?
+    public var checkins: [Checkin]?
+    public var duty: MemberProfileDuty?
+    public var rsvps: [EventRsvp]?
+    public var equipment: [EquipmentReservation]?
+    public var finance: MemberProfileFinance?
+    public var assessments: [MemberAssessment]?
+    public var photos: [MemberPhoto]?
+    public var consents: [EffectiveConsent]?
+
+    enum CodingKeys: String, CodingKey {
+        case member
+        case contactVisible = "contact_visible"
+        case adminContactVisible = "admin_contact_visible"
+        case selfProfileVisible = "self_profile_visible"
+        case joinedOnVisible = "joined_on_visible"
+        case roles
+        case departments
+        case routines
+        case competition
+        case achievements
+        case attendance
+        case checkins
+        case duty
+        case rsvps
+        case equipment
+        case finance
+        case assessments
+        case photos
+        case consents
+    }
+
+    public init(
+        member: ClubMember,
+        contactVisible: Bool,
+        adminContactVisible: Bool,
+        selfProfileVisible: Bool,
+        joinedOnVisible: Bool,
+        roles: [MemberRoleRef],
+        departments: [MemberDepartmentRef],
+        routines: [Routine]? = nil,
+        competition: MemberProfileCompetition? = nil,
+        achievements: [Achievement]? = nil,
+        attendance: [Attendance]? = nil,
+        checkins: [Checkin]? = nil,
+        duty: MemberProfileDuty? = nil,
+        rsvps: [EventRsvp]? = nil,
+        equipment: [EquipmentReservation]? = nil,
+        finance: MemberProfileFinance? = nil,
+        assessments: [MemberAssessment]? = nil,
+        photos: [MemberPhoto]? = nil,
+        consents: [EffectiveConsent]? = nil
+    ) {
+        self.member = member
+        self.contactVisible = contactVisible
+        self.adminContactVisible = adminContactVisible
+        self.selfProfileVisible = selfProfileVisible
+        self.joinedOnVisible = joinedOnVisible
+        self.roles = roles
+        self.departments = departments
+        self.routines = routines
+        self.competition = competition
+        self.achievements = achievements
+        self.attendance = attendance
+        self.checkins = checkins
+        self.duty = duty
+        self.rsvps = rsvps
+        self.equipment = equipment
+        self.finance = finance
+        self.assessments = assessments
+        self.photos = photos
+        self.consents = consents
+    }
+}
+
 public struct MemberRoleRef: Codable, Equatable, Sendable {
     /// Format: uuid
     public var roleId: String
@@ -1785,6 +1871,24 @@ public struct Routine: Codable, Equatable, Sendable {
     }
 }
 
+public struct MemberProfileCompetition: Codable, Equatable, Sendable {
+    public var entries: [CompetitionEntry]
+    public var scores: [RoutineScore]
+
+    enum CodingKeys: String, CodingKey {
+        case entries
+        case scores
+    }
+
+    public init(
+        entries: [CompetitionEntry],
+        scores: [RoutineScore]
+    ) {
+        self.entries = entries
+        self.scores = scores
+    }
+}
+
 public struct CompetitionEntry: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -1869,24 +1973,6 @@ public struct RoutineScore: Codable, Equatable, Sendable {
         self.totalScore = totalScore
         self.placement = placement
         self.note = note
-    }
-}
-
-public struct MemberProfileCompetition: Codable, Equatable, Sendable {
-    public var entries: [CompetitionEntry]
-    public var scores: [RoutineScore]
-
-    enum CodingKeys: String, CodingKey {
-        case entries
-        case scores
-    }
-
-    public init(
-        entries: [CompetitionEntry],
-        scores: [RoutineScore]
-    ) {
-        self.entries = entries
-        self.scores = scores
     }
 }
 
@@ -2027,6 +2113,24 @@ public struct Checkin: Codable, Equatable, Sendable {
     }
 }
 
+public struct MemberProfileDuty: Codable, Equatable, Sendable {
+    public var requirements: [DutyRequirement]
+    public var entries: [DutyEntry]
+
+    enum CodingKeys: String, CodingKey {
+        case requirements
+        case entries
+    }
+
+    public init(
+        requirements: [DutyRequirement],
+        entries: [DutyEntry]
+    ) {
+        self.requirements = requirements
+        self.entries = entries
+    }
+}
+
 public struct DutyRequirement: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -2138,24 +2242,6 @@ public struct DutyEntry: Codable, Equatable, Sendable {
     }
 }
 
-public struct MemberProfileDuty: Codable, Equatable, Sendable {
-    public var requirements: [DutyRequirement]
-    public var entries: [DutyEntry]
-
-    enum CodingKeys: String, CodingKey {
-        case requirements
-        case entries
-    }
-
-    public init(
-        requirements: [DutyRequirement],
-        entries: [DutyEntry]
-    ) {
-        self.requirements = requirements
-        self.entries = entries
-    }
-}
-
 public struct EventRsvp: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -2249,6 +2335,32 @@ public struct EquipmentReservation: Codable, Equatable, Sendable {
         self.status = status
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+    }
+}
+
+public struct MemberProfileFinance: Codable, Equatable, Sendable {
+    public var invoices: [Invoice]
+    public var memberFees: [MemberFee]
+    public var sepaMandates: [SepaMandate]
+    public var donations: [Donation]
+
+    enum CodingKeys: String, CodingKey {
+        case invoices
+        case memberFees = "member_fees"
+        case sepaMandates = "sepa_mandates"
+        case donations
+    }
+
+    public init(
+        invoices: [Invoice],
+        memberFees: [MemberFee],
+        sepaMandates: [SepaMandate],
+        donations: [Donation]
+    ) {
+        self.invoices = invoices
+        self.memberFees = memberFees
+        self.sepaMandates = sepaMandates
+        self.donations = donations
     }
 }
 
@@ -2537,32 +2649,6 @@ public struct Donation: Codable, Equatable, Sendable {
     }
 }
 
-public struct MemberProfileFinance: Codable, Equatable, Sendable {
-    public var invoices: [Invoice]
-    public var memberFees: [MemberFee]
-    public var sepaMandates: [SepaMandate]
-    public var donations: [Donation]
-
-    enum CodingKeys: String, CodingKey {
-        case invoices
-        case memberFees = "member_fees"
-        case sepaMandates = "sepa_mandates"
-        case donations
-    }
-
-    public init(
-        invoices: [Invoice],
-        memberFees: [MemberFee],
-        sepaMandates: [SepaMandate],
-        donations: [Donation]
-    ) {
-        self.invoices = invoices
-        self.memberFees = memberFees
-        self.sepaMandates = sepaMandates
-        self.donations = donations
-    }
-}
-
 public struct MemberAssessment: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -2735,92 +2821,6 @@ public struct EffectiveConsent: Codable, Equatable, Sendable {
         self.recordedGranted = recordedGranted
         self.grantedByGuardian = grantedByGuardian
         self.state = state
-    }
-}
-
-public struct MemberProfile: Codable, Equatable, Sendable {
-    public var member: ClubMember
-    public var contactVisible: Bool
-    public var adminContactVisible: Bool
-    public var selfProfileVisible: Bool
-    public var joinedOnVisible: Bool
-    public var roles: [MemberRoleRef]
-    public var departments: [MemberDepartmentRef]
-    public var routines: [Routine]?
-    public var competition: MemberProfileCompetition?
-    public var achievements: [Achievement]?
-    public var attendance: [Attendance]?
-    public var checkins: [Checkin]?
-    public var duty: MemberProfileDuty?
-    public var rsvps: [EventRsvp]?
-    public var equipment: [EquipmentReservation]?
-    public var finance: MemberProfileFinance?
-    public var assessments: [MemberAssessment]?
-    public var photos: [MemberPhoto]?
-    public var consents: [EffectiveConsent]?
-
-    enum CodingKeys: String, CodingKey {
-        case member
-        case contactVisible = "contact_visible"
-        case adminContactVisible = "admin_contact_visible"
-        case selfProfileVisible = "self_profile_visible"
-        case joinedOnVisible = "joined_on_visible"
-        case roles
-        case departments
-        case routines
-        case competition
-        case achievements
-        case attendance
-        case checkins
-        case duty
-        case rsvps
-        case equipment
-        case finance
-        case assessments
-        case photos
-        case consents
-    }
-
-    public init(
-        member: ClubMember,
-        contactVisible: Bool,
-        adminContactVisible: Bool,
-        selfProfileVisible: Bool,
-        joinedOnVisible: Bool,
-        roles: [MemberRoleRef],
-        departments: [MemberDepartmentRef],
-        routines: [Routine]? = nil,
-        competition: MemberProfileCompetition? = nil,
-        achievements: [Achievement]? = nil,
-        attendance: [Attendance]? = nil,
-        checkins: [Checkin]? = nil,
-        duty: MemberProfileDuty? = nil,
-        rsvps: [EventRsvp]? = nil,
-        equipment: [EquipmentReservation]? = nil,
-        finance: MemberProfileFinance? = nil,
-        assessments: [MemberAssessment]? = nil,
-        photos: [MemberPhoto]? = nil,
-        consents: [EffectiveConsent]? = nil
-    ) {
-        self.member = member
-        self.contactVisible = contactVisible
-        self.adminContactVisible = adminContactVisible
-        self.selfProfileVisible = selfProfileVisible
-        self.joinedOnVisible = joinedOnVisible
-        self.roles = roles
-        self.departments = departments
-        self.routines = routines
-        self.competition = competition
-        self.achievements = achievements
-        self.attendance = attendance
-        self.checkins = checkins
-        self.duty = duty
-        self.rsvps = rsvps
-        self.equipment = equipment
-        self.finance = finance
-        self.assessments = assessments
-        self.photos = photos
-        self.consents = consents
     }
 }
 
@@ -3126,6 +3126,41 @@ public struct BudgetUpdate: Codable, Equatable, Sendable {
     }
 }
 
+public struct BudgetReport: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var clubId: String
+    public var year: Int?
+    public var rows: [BudgetReportRow]
+    public var plannedTotalCents: Int?
+    public var actualTotalCents: Int?
+    public var varianceTotalCents: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case clubId = "club_id"
+        case year
+        case rows
+        case plannedTotalCents = "planned_total_cents"
+        case actualTotalCents = "actual_total_cents"
+        case varianceTotalCents = "variance_total_cents"
+    }
+
+    public init(
+        clubId: String,
+        year: Int? = nil,
+        rows: [BudgetReportRow],
+        plannedTotalCents: Int? = nil,
+        actualTotalCents: Int? = nil,
+        varianceTotalCents: Int? = nil
+    ) {
+        self.clubId = clubId
+        self.year = year
+        self.rows = rows
+        self.plannedTotalCents = plannedTotalCents
+        self.actualTotalCents = actualTotalCents
+        self.varianceTotalCents = varianceTotalCents
+    }
+}
+
 public struct BudgetReportRow: Codable, Equatable, Sendable {
     /// Format: uuid
     public var categoryId: String
@@ -3161,38 +3196,30 @@ public struct BudgetReportRow: Codable, Equatable, Sendable {
     }
 }
 
-public struct BudgetReport: Codable, Equatable, Sendable {
+public struct Me: Codable, Equatable, Sendable {
     /// Format: uuid
-    public var clubId: String
-    public var year: Int?
-    public var rows: [BudgetReportRow]
-    public var plannedTotalCents: Int?
-    public var actualTotalCents: Int?
-    public var varianceTotalCents: Int?
+    public var profileId: String
+    public var displayName: String?
+    public var locale: String
+    public var memberships: [MeMembership]
 
     enum CodingKeys: String, CodingKey {
-        case clubId = "club_id"
-        case year
-        case rows
-        case plannedTotalCents = "planned_total_cents"
-        case actualTotalCents = "actual_total_cents"
-        case varianceTotalCents = "variance_total_cents"
+        case profileId = "profile_id"
+        case displayName = "display_name"
+        case locale
+        case memberships
     }
 
     public init(
-        clubId: String,
-        year: Int? = nil,
-        rows: [BudgetReportRow],
-        plannedTotalCents: Int? = nil,
-        actualTotalCents: Int? = nil,
-        varianceTotalCents: Int? = nil
+        profileId: String,
+        displayName: String? = nil,
+        locale: String,
+        memberships: [MeMembership]
     ) {
-        self.clubId = clubId
-        self.year = year
-        self.rows = rows
-        self.plannedTotalCents = plannedTotalCents
-        self.actualTotalCents = actualTotalCents
-        self.varianceTotalCents = varianceTotalCents
+        self.profileId = profileId
+        self.displayName = displayName
+        self.locale = locale
+        self.memberships = memberships
     }
 }
 
@@ -3276,33 +3303,6 @@ public struct MeMembership: Codable, Equatable, Sendable {
     }
 }
 
-public struct Me: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var profileId: String
-    public var displayName: String?
-    public var locale: String
-    public var memberships: [MeMembership]
-
-    enum CodingKeys: String, CodingKey {
-        case profileId = "profile_id"
-        case displayName = "display_name"
-        case locale
-        case memberships
-    }
-
-    public init(
-        profileId: String,
-        displayName: String? = nil,
-        locale: String,
-        memberships: [MeMembership]
-    ) {
-        self.profileId = profileId
-        self.displayName = displayName
-        self.locale = locale
-        self.memberships = memberships
-    }
-}
-
 public struct MeUpdate: Codable, Equatable, Sendable {
     public var firstName: String?
     public var lastName: String?
@@ -3353,32 +3353,6 @@ public struct AccountDeleted: Codable, Equatable, Sendable {
     }
 }
 
-public struct NotificationPrefs: Codable, Equatable, Sendable {
-    public var events: Bool?
-    public var invoices: Bool?
-    public var news: Bool?
-    public var chat: Bool?
-
-    enum CodingKeys: String, CodingKey {
-        case events
-        case invoices
-        case news
-        case chat
-    }
-
-    public init(
-        events: Bool? = nil,
-        invoices: Bool? = nil,
-        news: Bool? = nil,
-        chat: Bool? = nil
-    ) {
-        self.events = events
-        self.invoices = invoices
-        self.news = news
-        self.chat = chat
-    }
-}
-
 public struct UserPreferences: Codable, Equatable, Sendable {
     /// Format: uuid
     public var profileId: String
@@ -3410,6 +3384,32 @@ public struct UserPreferences: Codable, Equatable, Sendable {
     }
 }
 
+public struct NotificationPrefs: Codable, Equatable, Sendable {
+    public var events: Bool?
+    public var invoices: Bool?
+    public var news: Bool?
+    public var chat: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case events
+        case invoices
+        case news
+        case chat
+    }
+
+    public init(
+        events: Bool? = nil,
+        invoices: Bool? = nil,
+        news: Bool? = nil,
+        chat: Bool? = nil
+    ) {
+        self.events = events
+        self.invoices = invoices
+        self.news = news
+        self.chat = chat
+    }
+}
+
 public struct UserPreferencesUpdate: Codable, Equatable, Sendable {
     public var locale: String?
     public var theme: ThemePreference?
@@ -3429,6 +3429,33 @@ public struct UserPreferencesUpdate: Codable, Equatable, Sendable {
         self.locale = locale
         self.theme = theme
         self.notifications = notifications
+    }
+}
+
+public struct CapabilityResolution: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var clubId: String
+    public var roleKeys: [String]
+    public var isPlatformAdmin: Bool
+    public var capabilities: [ResolvedCapability]
+
+    enum CodingKeys: String, CodingKey {
+        case clubId = "club_id"
+        case roleKeys = "role_keys"
+        case isPlatformAdmin = "is_platform_admin"
+        case capabilities
+    }
+
+    public init(
+        clubId: String,
+        roleKeys: [String],
+        isPlatformAdmin: Bool,
+        capabilities: [ResolvedCapability]
+    ) {
+        self.clubId = clubId
+        self.roleKeys = roleKeys
+        self.isPlatformAdmin = isPlatformAdmin
+        self.capabilities = capabilities
     }
 }
 
@@ -3475,33 +3502,6 @@ public struct ResolvedCapability: Codable, Equatable, Sendable {
         self.level = level
         self.ownerOnly = ownerOnly
         self.enforcement = enforcement
-    }
-}
-
-public struct CapabilityResolution: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var clubId: String
-    public var roleKeys: [String]
-    public var isPlatformAdmin: Bool
-    public var capabilities: [ResolvedCapability]
-
-    enum CodingKeys: String, CodingKey {
-        case clubId = "club_id"
-        case roleKeys = "role_keys"
-        case isPlatformAdmin = "is_platform_admin"
-        case capabilities
-    }
-
-    public init(
-        clubId: String,
-        roleKeys: [String],
-        isPlatformAdmin: Bool,
-        capabilities: [ResolvedCapability]
-    ) {
-        self.clubId = clubId
-        self.roleKeys = roleKeys
-        self.isPlatformAdmin = isPlatformAdmin
-        self.capabilities = capabilities
     }
 }
 
@@ -4308,6 +4308,40 @@ public struct PlatformStats: Codable, Equatable, Sendable {
     }
 }
 
+public struct PlatformSettings: Codable, Equatable, Sendable {
+    public var smtp: PlatformSmtp
+    public var legal: PlatformLegal
+    public var content: PlatformContent
+    public var featureFlags: [String: JSONValue]
+    public var billing: PlatformBilling
+    public var updatedAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case smtp
+        case legal
+        case content
+        case featureFlags = "feature_flags"
+        case billing
+        case updatedAt = "updated_at"
+    }
+
+    public init(
+        smtp: PlatformSmtp,
+        legal: PlatformLegal,
+        content: PlatformContent,
+        featureFlags: [String: JSONValue],
+        billing: PlatformBilling,
+        updatedAt: String
+    ) {
+        self.smtp = smtp
+        self.legal = legal
+        self.content = content
+        self.featureFlags = featureFlags
+        self.billing = billing
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct PlatformSmtp: Codable, Equatable, Sendable {
     public var host: String
     public var port: Int?
@@ -4420,13 +4454,12 @@ public struct PlatformBilling: Codable, Equatable, Sendable {
     }
 }
 
-public struct PlatformSettings: Codable, Equatable, Sendable {
-    public var smtp: PlatformSmtp
-    public var legal: PlatformLegal
-    public var content: PlatformContent
-    public var featureFlags: [String: JSONValue]
-    public var billing: PlatformBilling
-    public var updatedAt: String
+public struct PlatformSettingsPatch: Codable, Equatable, Sendable {
+    public var smtp: PlatformSmtpPatch?
+    public var legal: PlatformLegalPatch?
+    public var content: PlatformContentPatch?
+    public var featureFlags: [String: JSONValue]?
+    public var billing: PlatformBillingPatch?
 
     enum CodingKeys: String, CodingKey {
         case smtp
@@ -4434,23 +4467,20 @@ public struct PlatformSettings: Codable, Equatable, Sendable {
         case content
         case featureFlags = "feature_flags"
         case billing
-        case updatedAt = "updated_at"
     }
 
     public init(
-        smtp: PlatformSmtp,
-        legal: PlatformLegal,
-        content: PlatformContent,
-        featureFlags: [String: JSONValue],
-        billing: PlatformBilling,
-        updatedAt: String
+        smtp: PlatformSmtpPatch? = nil,
+        legal: PlatformLegalPatch? = nil,
+        content: PlatformContentPatch? = nil,
+        featureFlags: [String: JSONValue]? = nil,
+        billing: PlatformBillingPatch? = nil
     ) {
         self.smtp = smtp
         self.legal = legal
         self.content = content
         self.featureFlags = featureFlags
         self.billing = billing
-        self.updatedAt = updatedAt
     }
 }
 
@@ -4563,36 +4593,6 @@ public struct PlatformBillingPatch: Codable, Equatable, Sendable {
         trialDays: Int? = nil
     ) {
         self.trialDays = trialDays
-    }
-}
-
-public struct PlatformSettingsPatch: Codable, Equatable, Sendable {
-    public var smtp: PlatformSmtpPatch?
-    public var legal: PlatformLegalPatch?
-    public var content: PlatformContentPatch?
-    public var featureFlags: [String: JSONValue]?
-    public var billing: PlatformBillingPatch?
-
-    enum CodingKeys: String, CodingKey {
-        case smtp
-        case legal
-        case content
-        case featureFlags = "feature_flags"
-        case billing
-    }
-
-    public init(
-        smtp: PlatformSmtpPatch? = nil,
-        legal: PlatformLegalPatch? = nil,
-        content: PlatformContentPatch? = nil,
-        featureFlags: [String: JSONValue]? = nil,
-        billing: PlatformBillingPatch? = nil
-    ) {
-        self.smtp = smtp
-        self.legal = legal
-        self.content = content
-        self.featureFlags = featureFlags
-        self.billing = billing
     }
 }
 
@@ -4732,6 +4732,28 @@ public struct PlatformEntitlementPatch: Codable, Equatable, Sendable {
     }
 }
 
+public struct PlatformPayments: Codable, Equatable, Sendable {
+    public var events: [PlatformPaymentEvent]
+    public var subscriptionSummary: PlatformSubscriptionSummary
+    public var page: PlatformPaymentsPage
+
+    enum CodingKeys: String, CodingKey {
+        case events
+        case subscriptionSummary = "subscription_summary"
+        case page
+    }
+
+    public init(
+        events: [PlatformPaymentEvent],
+        subscriptionSummary: PlatformSubscriptionSummary,
+        page: PlatformPaymentsPage
+    ) {
+        self.events = events
+        self.subscriptionSummary = subscriptionSummary
+        self.page = page
+    }
+}
+
 public struct PlatformPaymentEvent: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -4824,28 +4846,6 @@ public struct PlatformPaymentsPage: Codable, Equatable, Sendable {
         self.total = total
         self.limit = limit
         self.offset = offset
-    }
-}
-
-public struct PlatformPayments: Codable, Equatable, Sendable {
-    public var events: [PlatformPaymentEvent]
-    public var subscriptionSummary: PlatformSubscriptionSummary
-    public var page: PlatformPaymentsPage
-
-    enum CodingKeys: String, CodingKey {
-        case events
-        case subscriptionSummary = "subscription_summary"
-        case page
-    }
-
-    public init(
-        events: [PlatformPaymentEvent],
-        subscriptionSummary: PlatformSubscriptionSummary,
-        page: PlatformPaymentsPage
-    ) {
-        self.events = events
-        self.subscriptionSummary = subscriptionSummary
-        self.page = page
     }
 }
 
@@ -5007,6 +5007,36 @@ public struct PlatformRoutineRow: Codable, Equatable, Sendable {
     }
 }
 
+public struct PlatformSystem: Codable, Equatable, Sendable {
+    public var appVersion: String
+    public var authMode: PlatformSystemAuthMode
+    public var db: PlatformSystemDb
+    public var migrations: PlatformSystemMigrations
+    public var health: PlatformSystemHealth
+
+    enum CodingKeys: String, CodingKey {
+        case appVersion = "app_version"
+        case authMode = "auth_mode"
+        case db
+        case migrations
+        case health
+    }
+
+    public init(
+        appVersion: String,
+        authMode: PlatformSystemAuthMode,
+        db: PlatformSystemDb,
+        migrations: PlatformSystemMigrations,
+        health: PlatformSystemHealth
+    ) {
+        self.appVersion = appVersion
+        self.authMode = authMode
+        self.db = db
+        self.migrations = migrations
+        self.health = health
+    }
+}
+
 public struct PlatformSystemDb: Codable, Equatable, Sendable {
     public var clubs: Int?
     public var users: Int?
@@ -5082,36 +5112,6 @@ public struct PlatformSystemHealth: Codable, Equatable, Sendable {
     ) {
         self.status = status
         self.dbTime = dbTime
-    }
-}
-
-public struct PlatformSystem: Codable, Equatable, Sendable {
-    public var appVersion: String
-    public var authMode: PlatformSystemAuthMode
-    public var db: PlatformSystemDb
-    public var migrations: PlatformSystemMigrations
-    public var health: PlatformSystemHealth
-
-    enum CodingKeys: String, CodingKey {
-        case appVersion = "app_version"
-        case authMode = "auth_mode"
-        case db
-        case migrations
-        case health
-    }
-
-    public init(
-        appVersion: String,
-        authMode: PlatformSystemAuthMode,
-        db: PlatformSystemDb,
-        migrations: PlatformSystemMigrations,
-        health: PlatformSystemHealth
-    ) {
-        self.appVersion = appVersion
-        self.authMode = authMode
-        self.db = db
-        self.migrations = migrations
-        self.health = health
     }
 }
 
@@ -5214,13 +5214,13 @@ public struct EventCreate: Codable, Equatable, Sendable {
 
     public init(
         clubId: String,
-        type: EventType? = .training,
+        type: EventType? = nil,
         title: String,
         note: String? = nil,
         location: String? = nil,
         startsAt: String,
         endsAt: String,
-        audience: EventAudience? = .teams,
+        audience: EventAudience? = nil,
         teamIds: [String]? = []
     ) {
         self.clubId = clubId
@@ -5327,56 +5327,6 @@ public struct AttendanceUpsert: Codable, Equatable, Sendable {
     }
 }
 
-public struct EventRideRider: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var id: String
-    /// Format: uuid
-    public var rideId: String
-    /// Format: uuid
-    public var memberId: String
-    public var memberFirstName: String
-    public var memberLastName: String
-    /// Format: uuid
-    public var angemeldetVonProfileId: String?
-    public var status: EventRideRiderStatus
-    public var createdAt: String
-    public var updatedAt: String
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case rideId = "ride_id"
-        case memberId = "member_id"
-        case memberFirstName = "member_first_name"
-        case memberLastName = "member_last_name"
-        case angemeldetVonProfileId = "angemeldet_von_profile_id"
-        case status
-        case createdAt = "created_at"
-        case updatedAt = "updated_at"
-    }
-
-    public init(
-        id: String,
-        rideId: String,
-        memberId: String,
-        memberFirstName: String,
-        memberLastName: String,
-        angemeldetVonProfileId: String? = nil,
-        status: EventRideRiderStatus,
-        createdAt: String,
-        updatedAt: String
-    ) {
-        self.id = id
-        self.rideId = rideId
-        self.memberId = memberId
-        self.memberFirstName = memberFirstName
-        self.memberLastName = memberLastName
-        self.angemeldetVonProfileId = angemeldetVonProfileId
-        self.status = status
-        self.createdAt = createdAt
-        self.updatedAt = updatedAt
-    }
-}
-
 public struct EventRide: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -5454,6 +5404,56 @@ public struct EventRide: Codable, Equatable, Sendable {
         self.rueckrufnummer = rueckrufnummer
         self.kontaktSichtbar = kontaktSichtbar
         self.riders = riders
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct EventRideRider: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var id: String
+    /// Format: uuid
+    public var rideId: String
+    /// Format: uuid
+    public var memberId: String
+    public var memberFirstName: String
+    public var memberLastName: String
+    /// Format: uuid
+    public var angemeldetVonProfileId: String?
+    public var status: EventRideRiderStatus
+    public var createdAt: String
+    public var updatedAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case rideId = "ride_id"
+        case memberId = "member_id"
+        case memberFirstName = "member_first_name"
+        case memberLastName = "member_last_name"
+        case angemeldetVonProfileId = "angemeldet_von_profile_id"
+        case status
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    public init(
+        id: String,
+        rideId: String,
+        memberId: String,
+        memberFirstName: String,
+        memberLastName: String,
+        angemeldetVonProfileId: String? = nil,
+        status: EventRideRiderStatus,
+        createdAt: String,
+        updatedAt: String
+    ) {
+        self.id = id
+        self.rideId = rideId
+        self.memberId = memberId
+        self.memberFirstName = memberFirstName
+        self.memberLastName = memberLastName
+        self.angemeldetVonProfileId = angemeldetVonProfileId
+        self.status = status
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -5847,7 +5847,7 @@ public struct CompetitionCreate: Codable, Equatable, Sendable {
         startsAt: String,
         endsAt: String,
         registrationDeadline: String? = nil,
-        status: CompetitionStatus? = .upcoming
+        status: CompetitionStatus? = nil
     ) {
         self.clubId = clubId
         self.name = name
@@ -5892,6 +5892,29 @@ public struct CompetitionUpdate: Codable, Equatable, Sendable {
         self.endsAt = endsAt
         self.registrationDeadline = registrationDeadline
         self.status = status
+    }
+}
+
+public struct CompetitionStandings: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var competitionId: String
+    public var name: String
+    public var rows: [CompetitionStandingRow]
+
+    enum CodingKeys: String, CodingKey {
+        case competitionId = "competition_id"
+        case name
+        case rows
+    }
+
+    public init(
+        competitionId: String,
+        name: String,
+        rows: [CompetitionStandingRow]
+    ) {
+        self.competitionId = competitionId
+        self.name = name
+        self.rows = rows
     }
 }
 
@@ -5957,29 +5980,6 @@ public struct CompetitionStandingRow: Codable, Equatable, Sendable {
         self.totalScore = totalScore
         self.placement = placement
         self.delta = delta
-    }
-}
-
-public struct CompetitionStandings: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var competitionId: String
-    public var name: String
-    public var rows: [CompetitionStandingRow]
-
-    enum CodingKeys: String, CodingKey {
-        case competitionId = "competition_id"
-        case name
-        case rows
-    }
-
-    public init(
-        competitionId: String,
-        name: String,
-        rows: [CompetitionStandingRow]
-    ) {
-        self.competitionId = competitionId
-        self.name = name
-        self.rows = rows
     }
 }
 
@@ -6673,52 +6673,6 @@ public struct SupportTicket: Codable, Equatable, Sendable {
     }
 }
 
-public struct SupportMessage: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var id: String
-    /// Format: uuid
-    public var ticketId: String
-    /// Format: uuid
-    public var clubId: String
-    /// Format: uuid
-    public var authorProfileId: String
-    public var authorName: String?
-    public var authorKind: SupportActor
-    public var body: String
-    public var createdAt: String
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case ticketId = "ticket_id"
-        case clubId = "club_id"
-        case authorProfileId = "author_profile_id"
-        case authorName = "author_name"
-        case authorKind = "author_kind"
-        case body
-        case createdAt = "created_at"
-    }
-
-    public init(
-        id: String,
-        ticketId: String,
-        clubId: String,
-        authorProfileId: String,
-        authorName: String? = nil,
-        authorKind: SupportActor,
-        body: String,
-        createdAt: String
-    ) {
-        self.id = id
-        self.ticketId = ticketId
-        self.clubId = clubId
-        self.authorProfileId = authorProfileId
-        self.authorName = authorName
-        self.authorKind = authorKind
-        self.body = body
-        self.createdAt = createdAt
-    }
-}
-
 public struct SupportTicketDetail: Codable, Equatable, Sendable {
     /// Format: uuid
     public var id: String
@@ -6789,6 +6743,52 @@ public struct SupportTicketDetail: Codable, Equatable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.messages = messages
+    }
+}
+
+public struct SupportMessage: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var id: String
+    /// Format: uuid
+    public var ticketId: String
+    /// Format: uuid
+    public var clubId: String
+    /// Format: uuid
+    public var authorProfileId: String
+    public var authorName: String?
+    public var authorKind: SupportActor
+    public var body: String
+    public var createdAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case ticketId = "ticket_id"
+        case clubId = "club_id"
+        case authorProfileId = "author_profile_id"
+        case authorName = "author_name"
+        case authorKind = "author_kind"
+        case body
+        case createdAt = "created_at"
+    }
+
+    public init(
+        id: String,
+        ticketId: String,
+        clubId: String,
+        authorProfileId: String,
+        authorName: String? = nil,
+        authorKind: SupportActor,
+        body: String,
+        createdAt: String
+    ) {
+        self.id = id
+        self.ticketId = ticketId
+        self.clubId = clubId
+        self.authorProfileId = authorProfileId
+        self.authorName = authorName
+        self.authorKind = authorKind
+        self.body = body
+        self.createdAt = createdAt
     }
 }
 
@@ -7060,7 +7060,7 @@ public struct FacilityCreate: Codable, Equatable, Sendable {
     public init(
         clubId: String,
         name: String,
-        kind: FacilityKind? = .hall,
+        kind: FacilityKind? = nil,
         address: String? = nil,
         capacity: Int? = nil,
         notes: String? = nil
@@ -7198,7 +7198,7 @@ public struct FacilityBookingCreate: Codable, Equatable, Sendable {
         title: String,
         startsAt: String,
         endsAt: String,
-        status: BookingStatus? = .confirmed
+        status: BookingStatus? = nil
     ) {
         self.clubId = clubId
         self.facilityId = facilityId
@@ -7322,7 +7322,7 @@ public struct EquipmentCreate: Codable, Equatable, Sendable {
         category: String? = nil,
         totalQuantity: Int? = 1,
         availableQuantity: Int? = nil,
-        condition: EquipmentCondition? = .good,
+        condition: EquipmentCondition? = nil,
         notes: String? = nil
     ) {
         self.clubId = clubId
@@ -7400,7 +7400,7 @@ public struct EquipmentReservationCreate: Codable, Equatable, Sendable {
         quantity: Int? = 1,
         fromAt: String,
         toAt: String,
-        status: ReservationStatus? = .active
+        status: ReservationStatus? = nil
     ) {
         self.clubId = clubId
         self.equipmentId = equipmentId
@@ -7834,7 +7834,7 @@ public struct DutyEntryCreate: Codable, Equatable, Sendable {
         memberId: String,
         hours: Double,
         activityDate: String,
-        kind: DutyKind? = .training,
+        kind: DutyKind? = nil,
         note: String? = nil,
         approved: Bool? = false
     ) {
@@ -8147,7 +8147,7 @@ public struct CheckinCreate: Codable, Equatable, Sendable {
         clubId: String,
         memberId: String,
         eventId: String? = nil,
-        method: CheckinMethod? = .qr,
+        method: CheckinMethod? = nil,
         checkedInAt: String? = nil
     ) {
         self.clubId = clubId
@@ -8565,6 +8565,61 @@ public struct DocumentCreate: Codable, Equatable, Sendable {
     }
 }
 
+public struct ReportSummary: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var clubId: String
+    public var membersTotal: Int?
+    public var membersActive: Int?
+    public var membersByRole: [ReportRoleCount]
+    public var membersByTeam: [ReportTeamCount]
+    public var attendanceRate: Double?
+    public var openInvoicesTotalCents: Int?
+    public var openInvoicesCount: Int?
+    public var medals: ReportMedalCounts
+    public var upcomingEventsCount: Int?
+    public var upcomingEvents: [ReportUpcomingEvent]
+
+    enum CodingKeys: String, CodingKey {
+        case clubId = "club_id"
+        case membersTotal = "members_total"
+        case membersActive = "members_active"
+        case membersByRole = "members_by_role"
+        case membersByTeam = "members_by_team"
+        case attendanceRate = "attendance_rate"
+        case openInvoicesTotalCents = "open_invoices_total_cents"
+        case openInvoicesCount = "open_invoices_count"
+        case medals
+        case upcomingEventsCount = "upcoming_events_count"
+        case upcomingEvents = "upcoming_events"
+    }
+
+    public init(
+        clubId: String,
+        membersTotal: Int? = nil,
+        membersActive: Int? = nil,
+        membersByRole: [ReportRoleCount],
+        membersByTeam: [ReportTeamCount],
+        attendanceRate: Double? = nil,
+        openInvoicesTotalCents: Int? = nil,
+        openInvoicesCount: Int? = nil,
+        medals: ReportMedalCounts,
+        upcomingEventsCount: Int? = nil,
+        upcomingEvents: [ReportUpcomingEvent]
+    ) {
+        self.clubId = clubId
+        self.membersTotal = membersTotal
+        self.membersActive = membersActive
+        self.membersByRole = membersByRole
+        self.membersByTeam = membersByTeam
+        self.attendanceRate = attendanceRate
+        self.openInvoicesTotalCents = openInvoicesTotalCents
+        self.openInvoicesCount = openInvoicesCount
+        self.medals = medals
+        self.upcomingEventsCount = upcomingEventsCount
+        self.upcomingEvents = upcomingEvents
+    }
+}
+
 public struct ReportRoleCount: Codable, Equatable, Sendable {
     public var role: ClubRole
     public var count: Int?
@@ -8655,114 +8710,6 @@ public struct ReportUpcomingEvent: Codable, Equatable, Sendable {
     }
 }
 
-public struct ReportSummary: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var clubId: String
-    public var membersTotal: Int?
-    public var membersActive: Int?
-    public var membersByRole: [ReportRoleCount]
-    public var membersByTeam: [ReportTeamCount]
-    public var attendanceRate: Double?
-    public var openInvoicesTotalCents: Int?
-    public var openInvoicesCount: Int?
-    public var medals: ReportMedalCounts
-    public var upcomingEventsCount: Int?
-    public var upcomingEvents: [ReportUpcomingEvent]
-
-    enum CodingKeys: String, CodingKey {
-        case clubId = "club_id"
-        case membersTotal = "members_total"
-        case membersActive = "members_active"
-        case membersByRole = "members_by_role"
-        case membersByTeam = "members_by_team"
-        case attendanceRate = "attendance_rate"
-        case openInvoicesTotalCents = "open_invoices_total_cents"
-        case openInvoicesCount = "open_invoices_count"
-        case medals
-        case upcomingEventsCount = "upcoming_events_count"
-        case upcomingEvents = "upcoming_events"
-    }
-
-    public init(
-        clubId: String,
-        membersTotal: Int? = nil,
-        membersActive: Int? = nil,
-        membersByRole: [ReportRoleCount],
-        membersByTeam: [ReportTeamCount],
-        attendanceRate: Double? = nil,
-        openInvoicesTotalCents: Int? = nil,
-        openInvoicesCount: Int? = nil,
-        medals: ReportMedalCounts,
-        upcomingEventsCount: Int? = nil,
-        upcomingEvents: [ReportUpcomingEvent]
-    ) {
-        self.clubId = clubId
-        self.membersTotal = membersTotal
-        self.membersActive = membersActive
-        self.membersByRole = membersByRole
-        self.membersByTeam = membersByTeam
-        self.attendanceRate = attendanceRate
-        self.openInvoicesTotalCents = openInvoicesTotalCents
-        self.openInvoicesCount = openInvoicesCount
-        self.medals = medals
-        self.upcomingEventsCount = upcomingEventsCount
-        self.upcomingEvents = upcomingEvents
-    }
-}
-
-public struct AnnualCategoryRow: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var categoryId: String?
-    public var categoryName: String?
-    public var kind: LedgerCategoryKind
-    public var amountCents: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case categoryId = "category_id"
-        case categoryName = "category_name"
-        case kind
-        case amountCents = "amount_cents"
-    }
-
-    public init(
-        categoryId: String? = nil,
-        categoryName: String? = nil,
-        kind: LedgerCategoryKind,
-        amountCents: Int? = nil
-    ) {
-        self.categoryId = categoryId
-        self.categoryName = categoryName
-        self.kind = kind
-        self.amountCents = amountCents
-    }
-}
-
-public struct AnnualYearTotals: Codable, Equatable, Sendable {
-    public var year: Int?
-    public var incomeCents: Int?
-    public var expenseCents: Int?
-    public var netCents: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case year
-        case incomeCents = "income_cents"
-        case expenseCents = "expense_cents"
-        case netCents = "net_cents"
-    }
-
-    public init(
-        year: Int? = nil,
-        incomeCents: Int? = nil,
-        expenseCents: Int? = nil,
-        netCents: Int? = nil
-    ) {
-        self.year = year
-        self.incomeCents = incomeCents
-        self.expenseCents = expenseCents
-        self.netCents = netCents
-    }
-}
-
 public struct AnnualReport: Codable, Equatable, Sendable {
     /// Format: uuid
     public var clubId: String
@@ -8819,6 +8766,59 @@ public struct AnnualReport: Codable, Equatable, Sendable {
         self.donationsCount = donationsCount
         self.openItemsCount = openItemsCount
         self.openItemsTotalCents = openItemsTotalCents
+    }
+}
+
+public struct AnnualCategoryRow: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var categoryId: String?
+    public var categoryName: String?
+    public var kind: LedgerCategoryKind
+    public var amountCents: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case categoryId = "category_id"
+        case categoryName = "category_name"
+        case kind
+        case amountCents = "amount_cents"
+    }
+
+    public init(
+        categoryId: String? = nil,
+        categoryName: String? = nil,
+        kind: LedgerCategoryKind,
+        amountCents: Int? = nil
+    ) {
+        self.categoryId = categoryId
+        self.categoryName = categoryName
+        self.kind = kind
+        self.amountCents = amountCents
+    }
+}
+
+public struct AnnualYearTotals: Codable, Equatable, Sendable {
+    public var year: Int?
+    public var incomeCents: Int?
+    public var expenseCents: Int?
+    public var netCents: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case year
+        case incomeCents = "income_cents"
+        case expenseCents = "expense_cents"
+        case netCents = "net_cents"
+    }
+
+    public init(
+        year: Int? = nil,
+        incomeCents: Int? = nil,
+        expenseCents: Int? = nil,
+        netCents: Int? = nil
+    ) {
+        self.year = year
+        self.incomeCents = incomeCents
+        self.expenseCents = expenseCents
+        self.netCents = netCents
     }
 }
 
@@ -9069,8 +9069,8 @@ public struct LockerCreate: Codable, Equatable, Sendable {
         clubId: String,
         label: String,
         location: String? = nil,
-        status: LockerStatus? = .free,
-        size: LockerSize? = .mittel,
+        status: LockerStatus? = nil,
+        size: LockerSize? = nil,
         pricePerMonthCents: Int? = nil,
         assignedMemberId: String? = nil,
         note: String? = nil
@@ -9231,7 +9231,7 @@ public struct LockerRentalCreate: Codable, Equatable, Sendable {
         pricePerMonthCents: Int? = nil,
         startOn: String,
         endOn: String? = nil,
-        status: LockerRentalStatus? = .aktiv,
+        status: LockerRentalStatus? = nil,
         note: String? = nil
     ) {
         self.clubId = clubId
@@ -9933,6 +9933,25 @@ public struct BankTransactionCreate: Codable, Equatable, Sendable {
     }
 }
 
+public struct BankTransactionImport: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var clubId: String
+    public var rows: [BankTransactionImportRow]
+
+    enum CodingKeys: String, CodingKey {
+        case clubId = "club_id"
+        case rows
+    }
+
+    public init(
+        clubId: String,
+        rows: [BankTransactionImportRow]
+    ) {
+        self.clubId = clubId
+        self.rows = rows
+    }
+}
+
 public struct BankTransactionImportRow: Codable, Equatable, Sendable {
     /// Format: date
     public var bookedOn: String
@@ -9957,25 +9976,6 @@ public struct BankTransactionImportRow: Codable, Equatable, Sendable {
         self.amountCents = amountCents
         self.purpose = purpose
         self.counterparty = counterparty
-    }
-}
-
-public struct BankTransactionImport: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var clubId: String
-    public var rows: [BankTransactionImportRow]
-
-    enum CodingKeys: String, CodingKey {
-        case clubId = "club_id"
-        case rows
-    }
-
-    public init(
-        clubId: String,
-        rows: [BankTransactionImportRow]
-    ) {
-        self.clubId = clubId
-        self.rows = rows
     }
 }
 
@@ -10265,6 +10265,29 @@ public struct MembershipCategoryUpdate: Codable, Equatable, Sendable {
     }
 }
 
+public struct MemberFeeSummary: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var clubId: String
+    public var byPeriod: [MemberFeeSummaryBucket]
+    public var totalAnnualCents: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case clubId = "club_id"
+        case byPeriod = "by_period"
+        case totalAnnualCents = "total_annual_cents"
+    }
+
+    public init(
+        clubId: String,
+        byPeriod: [MemberFeeSummaryBucket],
+        totalAnnualCents: Int? = nil
+    ) {
+        self.clubId = clubId
+        self.byPeriod = byPeriod
+        self.totalAnnualCents = totalAnnualCents
+    }
+}
+
 public struct MemberFeeSummaryBucket: Codable, Equatable, Sendable {
     public var period: MembershipPeriod
     public var count: Int?
@@ -10288,29 +10311,6 @@ public struct MemberFeeSummaryBucket: Codable, Equatable, Sendable {
         self.count = count
         self.amountCents = amountCents
         self.annualCents = annualCents
-    }
-}
-
-public struct MemberFeeSummary: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var clubId: String
-    public var byPeriod: [MemberFeeSummaryBucket]
-    public var totalAnnualCents: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case clubId = "club_id"
-        case byPeriod = "by_period"
-        case totalAnnualCents = "total_annual_cents"
-    }
-
-    public init(
-        clubId: String,
-        byPeriod: [MemberFeeSummaryBucket],
-        totalAnnualCents: Int? = nil
-    ) {
-        self.clubId = clubId
-        self.byPeriod = byPeriod
-        self.totalAnnualCents = totalAnnualCents
     }
 }
 
@@ -10528,7 +10528,7 @@ public struct SepaMandateCreate: Codable, Equatable, Sendable {
         ibanLast4: String? = nil,
         accountHolder: String,
         signedOn: String? = nil,
-        status: SepaMandateStatus? = .active
+        status: SepaMandateStatus? = nil
     ) {
         self.clubId = clubId
         self.memberId = memberId
@@ -10679,6 +10679,45 @@ public struct Product: Codable, Equatable, Sendable {
     }
 }
 
+public struct DunningRunResult: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var clubId: String
+    public var dryRun: Bool
+    public var asOf: String
+    public var timelineDays: [Int]
+    public var actions: [DunningAction]
+    public var applied: Int
+    public var summary: DunningRunResultSummary
+
+    enum CodingKeys: String, CodingKey {
+        case clubId = "club_id"
+        case dryRun = "dry_run"
+        case asOf = "as_of"
+        case timelineDays = "timeline_days"
+        case actions
+        case applied
+        case summary
+    }
+
+    public init(
+        clubId: String,
+        dryRun: Bool,
+        asOf: String,
+        timelineDays: [Int],
+        actions: [DunningAction],
+        applied: Int,
+        summary: DunningRunResultSummary
+    ) {
+        self.clubId = clubId
+        self.dryRun = dryRun
+        self.asOf = asOf
+        self.timelineDays = timelineDays
+        self.actions = actions
+        self.applied = applied
+        self.summary = summary
+    }
+}
+
 public struct DunningAction: Codable, Equatable, Sendable {
     /// Format: uuid
     public var invoiceId: String
@@ -10731,45 +10770,6 @@ public struct DunningAction: Codable, Equatable, Sendable {
     }
 }
 
-public struct DunningRunResult: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var clubId: String
-    public var dryRun: Bool
-    public var asOf: String
-    public var timelineDays: [Int]
-    public var actions: [DunningAction]
-    public var applied: Int
-    public var summary: DunningRunResultSummary
-
-    enum CodingKeys: String, CodingKey {
-        case clubId = "club_id"
-        case dryRun = "dry_run"
-        case asOf = "as_of"
-        case timelineDays = "timeline_days"
-        case actions
-        case applied
-        case summary
-    }
-
-    public init(
-        clubId: String,
-        dryRun: Bool,
-        asOf: String,
-        timelineDays: [Int],
-        actions: [DunningAction],
-        applied: Int,
-        summary: DunningRunResultSummary
-    ) {
-        self.clubId = clubId
-        self.dryRun = dryRun
-        self.asOf = asOf
-        self.timelineDays = timelineDays
-        self.actions = actions
-        self.applied = applied
-        self.summary = summary
-    }
-}
-
 public struct DunningRunRequest: Codable, Equatable, Sendable {
     public var dryRun: Bool?
     /// Format: date
@@ -10786,6 +10786,41 @@ public struct DunningRunRequest: Codable, Equatable, Sendable {
     ) {
         self.dryRun = dryRun
         self.asOf = asOf
+    }
+}
+
+public struct DunningApplyResult: Codable, Equatable, Sendable {
+    /// Format: uuid
+    public var clubId: String
+    public var toStage: Int
+    public var action: DunningLogAction
+    public var applied: Int
+    public var skipped: [DunningSkip]
+    public var log: [DunningLogEntry]
+
+    enum CodingKeys: String, CodingKey {
+        case clubId = "club_id"
+        case toStage = "to_stage"
+        case action
+        case applied
+        case skipped
+        case log
+    }
+
+    public init(
+        clubId: String,
+        toStage: Int,
+        action: DunningLogAction,
+        applied: Int,
+        skipped: [DunningSkip],
+        log: [DunningLogEntry]
+    ) {
+        self.clubId = clubId
+        self.toStage = toStage
+        self.action = action
+        self.applied = applied
+        self.skipped = skipped
+        self.log = log
     }
 }
 
@@ -10863,41 +10898,6 @@ public struct DunningLogEntry: Codable, Equatable, Sendable {
         self.feeCents = feeCents
         self.interestCents = interestCents
         self.createdAt = createdAt
-    }
-}
-
-public struct DunningApplyResult: Codable, Equatable, Sendable {
-    /// Format: uuid
-    public var clubId: String
-    public var toStage: Int
-    public var action: DunningLogAction
-    public var applied: Int
-    public var skipped: [DunningSkip]
-    public var log: [DunningLogEntry]
-
-    enum CodingKeys: String, CodingKey {
-        case clubId = "club_id"
-        case toStage = "to_stage"
-        case action
-        case applied
-        case skipped
-        case log
-    }
-
-    public init(
-        clubId: String,
-        toStage: Int,
-        action: DunningLogAction,
-        applied: Int,
-        skipped: [DunningSkip],
-        log: [DunningLogEntry]
-    ) {
-        self.clubId = clubId
-        self.toStage = toStage
-        self.action = action
-        self.applied = applied
-        self.skipped = skipped
-        self.log = log
     }
 }
 

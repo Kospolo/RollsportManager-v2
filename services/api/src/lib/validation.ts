@@ -120,7 +120,7 @@ export const clubSchema = z
     // WICHTIG: der SMTP-Block (smtp_*) steht bewusst NICHT hier. Er ist admin-only
     // und laeuft ueber den eigenen, gesperrten Endpunkt /clubs/{id}/smtp; die
     // allgemeine (mitglieds-lesbare) Vereinsansicht traegt ihn nicht mit.
-    settings: z.record(z.unknown()),
+    settings: z.record(z.string(), z.unknown()),
     // Vereinslogo (0060): Referenz auf app.media_assets. Ist es gesetzt, zeigt
     // die Oberflaeche das Logo (GET /public/clubs/{id}/logo) statt der
     // Initialen; ist es null, der schoene Normalfall (Initialen, kein kaputtes
@@ -175,7 +175,7 @@ export const clubUpdateSchema = z
     public_profile_enabled: z.boolean().optional(),
     public_description: z.string().max(4000).optional(),
     public_image: z.string().max(500000).optional(),
-    settings: z.record(z.unknown()).optional(),
+    settings: z.record(z.string(), z.unknown()).optional(),
     // Marken-/Akzentfarbe (0084). Format wie der DB-CHECK: brand_color = #RRGGBB
     // (oder null = zuruecksetzen), brand_preset = einer der 7 Schluessel (oder null).
     // Der Server prueft nur die FORM; die Lesbarkeit (AA) sichert der Client
@@ -2716,7 +2716,7 @@ export const chatReportSchema = z
      * captured_at. Free-form JSON on the wire (jsonb) so it can evolve without
      * a contract change; the clients give it a typed shape.
      */
-    snapshot: z.record(z.unknown()),
+    snapshot: z.record(z.string(), z.unknown()),
     status: chatReportStatusSchema,
     /** who is handling the report (null for the platform operator). */
     handled_by_member_id: uuid.nullable(),

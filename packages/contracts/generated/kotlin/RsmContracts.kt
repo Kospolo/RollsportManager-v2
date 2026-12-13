@@ -495,18 +495,18 @@ enum class PlatformRoutineRowStatus {
     @SerialName("archived") ARCHIVED;
 }
 
-/** Inline enum of PlatformSystemHealth.status (hoisted by codegen). */
-@Serializable
-enum class PlatformSystemHealthStatus {
-    @SerialName("ok") OK;
-}
-
 /** Inline enum of PlatformSystem.auth_mode (hoisted by codegen). */
 @Serializable
 enum class PlatformSystemAuthMode {
     @SerialName("dev") DEV,
     @SerialName("selfhosted") SELFHOSTED,
     @SerialName("prod") PROD;
+}
+
+/** Inline enum of PlatformSystemHealth.status (hoisted by codegen). */
+@Serializable
+enum class PlatformSystemHealthStatus {
+    @SerialName("ok") OK;
 }
 
 /** Inline enum of EventRideUpdate.status (hoisted by codegen). */
@@ -704,6 +704,14 @@ data class ClubUpdate(
 )
 
 @Serializable
+data class ClubRegistrationResult(
+    val club: Club,
+    val member: ClubMember,
+    @SerialName("join_code") val joinCode: String,
+    @SerialName("trial_ends_at") val trialEndsAt: String
+)
+
+@Serializable
 data class ClubMember(
     val id: String,
     @SerialName("club_id") val clubId: String,
@@ -726,14 +734,6 @@ data class ClubMember(
     @SerialName("profile_visibility") val profileVisibility: ProfileVisibility? = null,
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String
-)
-
-@Serializable
-data class ClubRegistrationResult(
-    val club: Club,
-    val member: ClubMember,
-    @SerialName("join_code") val joinCode: String,
-    @SerialName("trial_ends_at") val trialEndsAt: String
 )
 
 @Serializable
@@ -901,6 +901,29 @@ data class InvitationAcceptInput(
 )
 
 @Serializable
+data class MemberProfile(
+    val member: ClubMember,
+    @SerialName("contact_visible") val contactVisible: Boolean,
+    @SerialName("admin_contact_visible") val adminContactVisible: Boolean,
+    @SerialName("self_profile_visible") val selfProfileVisible: Boolean,
+    @SerialName("joined_on_visible") val joinedOnVisible: Boolean,
+    val roles: List<MemberRoleRef>,
+    val departments: List<MemberDepartmentRef>,
+    val routines: List<Routine>?,
+    val competition: MemberProfileCompetition? = null,
+    val achievements: List<Achievement>?,
+    val attendance: List<Attendance>?,
+    val checkins: List<Checkin>?,
+    val duty: MemberProfileDuty? = null,
+    val rsvps: List<EventRsvp>?,
+    val equipment: List<EquipmentReservation>?,
+    val finance: MemberProfileFinance? = null,
+    val assessments: List<MemberAssessment>?,
+    val photos: List<MemberPhoto>?,
+    val consents: List<EffectiveConsent>?
+)
+
+@Serializable
 data class MemberRoleRef(
     @SerialName("role_id") val roleId: String,
     val key: String,
@@ -938,6 +961,12 @@ data class Routine(
 )
 
 @Serializable
+data class MemberProfileCompetition(
+    val entries: List<CompetitionEntry>,
+    val scores: List<RoutineScore>
+)
+
+@Serializable
 data class CompetitionEntry(
     val id: String,
     @SerialName("member_id") val memberId: String,
@@ -958,12 +987,6 @@ data class RoutineScore(
     @SerialName("total_score") val totalScore: Double?,
     val placement: Long?,
     val note: String?
-)
-
-@Serializable
-data class MemberProfileCompetition(
-    val entries: List<CompetitionEntry>,
-    val scores: List<RoutineScore>
 )
 
 @Serializable
@@ -1003,6 +1026,12 @@ data class Checkin(
 )
 
 @Serializable
+data class MemberProfileDuty(
+    val requirements: List<DutyRequirement>,
+    val entries: List<DutyEntry>
+)
+
+@Serializable
 data class DutyRequirement(
     val id: String,
     @SerialName("club_id") val clubId: String,
@@ -1032,12 +1061,6 @@ data class DutyEntry(
 )
 
 @Serializable
-data class MemberProfileDuty(
-    val requirements: List<DutyRequirement>,
-    val entries: List<DutyEntry>
-)
-
-@Serializable
 data class EventRsvp(
     val id: String,
     @SerialName("club_id") val clubId: String,
@@ -1060,6 +1083,14 @@ data class EquipmentReservation(
     val status: ReservationStatus,
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String
+)
+
+@Serializable
+data class MemberProfileFinance(
+    val invoices: List<Invoice>,
+    @SerialName("member_fees") val memberFees: List<MemberFee>,
+    @SerialName("sepa_mandates") val sepaMandates: List<SepaMandate>,
+    val donations: List<Donation>
 )
 
 @Serializable
@@ -1137,14 +1168,6 @@ data class Donation(
 )
 
 @Serializable
-data class MemberProfileFinance(
-    val invoices: List<Invoice>,
-    @SerialName("member_fees") val memberFees: List<MemberFee>,
-    @SerialName("sepa_mandates") val sepaMandates: List<SepaMandate>,
-    val donations: List<Donation>
-)
-
-@Serializable
 data class MemberAssessment(
     val id: String,
     @SerialName("club_id") val clubId: String,
@@ -1187,29 +1210,6 @@ data class EffectiveConsent(
     @SerialName("recorded_granted") val recordedGranted: Boolean,
     @SerialName("granted_by_guardian") val grantedByGuardian: Boolean,
     val state: EffectiveConsentState
-)
-
-@Serializable
-data class MemberProfile(
-    val member: ClubMember,
-    @SerialName("contact_visible") val contactVisible: Boolean,
-    @SerialName("admin_contact_visible") val adminContactVisible: Boolean,
-    @SerialName("self_profile_visible") val selfProfileVisible: Boolean,
-    @SerialName("joined_on_visible") val joinedOnVisible: Boolean,
-    val roles: List<MemberRoleRef>,
-    val departments: List<MemberDepartmentRef>,
-    val routines: List<Routine>?,
-    val competition: MemberProfileCompetition? = null,
-    val achievements: List<Achievement>?,
-    val attendance: List<Attendance>?,
-    val checkins: List<Checkin>?,
-    val duty: MemberProfileDuty? = null,
-    val rsvps: List<EventRsvp>?,
-    val equipment: List<EquipmentReservation>?,
-    val finance: MemberProfileFinance? = null,
-    val assessments: List<MemberAssessment>?,
-    val photos: List<MemberPhoto>?,
-    val consents: List<EffectiveConsent>?
 )
 
 @Serializable
@@ -1299,6 +1299,16 @@ data class BudgetUpdate(
 )
 
 @Serializable
+data class BudgetReport(
+    @SerialName("club_id") val clubId: String,
+    val year: Long?,
+    val rows: List<BudgetReportRow>,
+    @SerialName("planned_total_cents") val plannedTotalCents: Long?,
+    @SerialName("actual_total_cents") val actualTotalCents: Long?,
+    @SerialName("variance_total_cents") val varianceTotalCents: Long?
+)
+
+@Serializable
 data class BudgetReportRow(
     @SerialName("category_id") val categoryId: String,
     @SerialName("category_name") val categoryName: String?,
@@ -1309,13 +1319,11 @@ data class BudgetReportRow(
 )
 
 @Serializable
-data class BudgetReport(
-    @SerialName("club_id") val clubId: String,
-    val year: Long?,
-    val rows: List<BudgetReportRow>,
-    @SerialName("planned_total_cents") val plannedTotalCents: Long?,
-    @SerialName("actual_total_cents") val actualTotalCents: Long?,
-    @SerialName("variance_total_cents") val varianceTotalCents: Long?
+data class Me(
+    @SerialName("profile_id") val profileId: String,
+    @SerialName("display_name") val displayName: String?,
+    val locale: String,
+    val memberships: List<MeMembership>
 )
 
 @Serializable
@@ -1340,14 +1348,6 @@ data class MeMembership(
 )
 
 @Serializable
-data class Me(
-    @SerialName("profile_id") val profileId: String,
-    @SerialName("display_name") val displayName: String?,
-    val locale: String,
-    val memberships: List<MeMembership>
-)
-
-@Serializable
 data class MeUpdate(
     @SerialName("first_name") val firstName: String? = null,
     @SerialName("last_name") val lastName: String? = null,
@@ -1363,14 +1363,6 @@ data class AccountDeleted(
 )
 
 @Serializable
-data class NotificationPrefs(
-    val events: Boolean? = null,
-    val invoices: Boolean? = null,
-    val news: Boolean? = null,
-    val chat: Boolean? = null
-)
-
-@Serializable
 data class UserPreferences(
     @SerialName("profile_id") val profileId: String,
     val locale: String,
@@ -1380,10 +1372,26 @@ data class UserPreferences(
 )
 
 @Serializable
+data class NotificationPrefs(
+    val events: Boolean? = null,
+    val invoices: Boolean? = null,
+    val news: Boolean? = null,
+    val chat: Boolean? = null
+)
+
+@Serializable
 data class UserPreferencesUpdate(
     val locale: String? = null,
     val theme: ThemePreference? = null,
     val notifications: NotificationPrefs? = null
+)
+
+@Serializable
+data class CapabilityResolution(
+    @SerialName("club_id") val clubId: String,
+    @SerialName("role_keys") val roleKeys: List<String>,
+    @SerialName("is_platform_admin") val isPlatformAdmin: Boolean,
+    val capabilities: List<ResolvedCapability>
 )
 
 @Serializable
@@ -1397,14 +1405,6 @@ data class ResolvedCapability(
     val level: CapabilityLevel,
     @SerialName("owner_only") val ownerOnly: Boolean,
     val enforcement: CapabilityEnforcement
-)
-
-@Serializable
-data class CapabilityResolution(
-    @SerialName("club_id") val clubId: String,
-    @SerialName("role_keys") val roleKeys: List<String>,
-    @SerialName("is_platform_admin") val isPlatformAdmin: Boolean,
-    val capabilities: List<ResolvedCapability>
 )
 
 @Serializable
@@ -1642,6 +1642,16 @@ data class PlatformStats(
 )
 
 @Serializable
+data class PlatformSettings(
+    val smtp: PlatformSmtp,
+    val legal: PlatformLegal,
+    val content: PlatformContent,
+    @SerialName("feature_flags") val featureFlags: JsonObject,
+    val billing: PlatformBilling,
+    @SerialName("updated_at") val updatedAt: String
+)
+
+@Serializable
 data class PlatformSmtp(
     val host: String,
     val port: Long?,
@@ -1676,13 +1686,12 @@ data class PlatformBilling(
 )
 
 @Serializable
-data class PlatformSettings(
-    val smtp: PlatformSmtp,
-    val legal: PlatformLegal,
-    val content: PlatformContent,
-    @SerialName("feature_flags") val featureFlags: JsonObject,
-    val billing: PlatformBilling,
-    @SerialName("updated_at") val updatedAt: String
+data class PlatformSettingsPatch(
+    val smtp: PlatformSmtpPatch? = null,
+    val legal: PlatformLegalPatch? = null,
+    val content: PlatformContentPatch? = null,
+    @SerialName("feature_flags") val featureFlags: JsonObject? = null,
+    val billing: PlatformBillingPatch? = null
 )
 
 @Serializable
@@ -1717,15 +1726,6 @@ data class PlatformContentPatch(
 @Serializable
 data class PlatformBillingPatch(
     @SerialName("trial_days") val trialDays: Long? = null
-)
-
-@Serializable
-data class PlatformSettingsPatch(
-    val smtp: PlatformSmtpPatch? = null,
-    val legal: PlatformLegalPatch? = null,
-    val content: PlatformContentPatch? = null,
-    @SerialName("feature_flags") val featureFlags: JsonObject? = null,
-    val billing: PlatformBillingPatch? = null
 )
 
 @Serializable
@@ -1768,6 +1768,13 @@ data class PlatformEntitlementPatch(
 )
 
 @Serializable
+data class PlatformPayments(
+    val events: List<PlatformPaymentEvent>,
+    @SerialName("subscription_summary") val subscriptionSummary: PlatformSubscriptionSummary,
+    val page: PlatformPaymentsPage
+)
+
+@Serializable
 data class PlatformPaymentEvent(
     val id: String,
     val provider: String,
@@ -1793,13 +1800,6 @@ data class PlatformPaymentsPage(
     val total: Long?,
     val limit: Long?,
     val offset: Long?
-)
-
-@Serializable
-data class PlatformPayments(
-    val events: List<PlatformPaymentEvent>,
-    @SerialName("subscription_summary") val subscriptionSummary: PlatformSubscriptionSummary,
-    val page: PlatformPaymentsPage
 )
 
 @Serializable
@@ -1846,6 +1846,15 @@ data class PlatformRoutineRow(
 )
 
 @Serializable
+data class PlatformSystem(
+    @SerialName("app_version") val appVersion: String,
+    @SerialName("auth_mode") val authMode: PlatformSystemAuthMode,
+    val db: PlatformSystemDb,
+    val migrations: PlatformSystemMigrations,
+    val health: PlatformSystemHealth
+)
+
+@Serializable
 data class PlatformSystemDb(
     val clubs: Long?,
     val users: Long?,
@@ -1870,15 +1879,6 @@ data class PlatformSystemHealth(
 )
 
 @Serializable
-data class PlatformSystem(
-    @SerialName("app_version") val appVersion: String,
-    @SerialName("auth_mode") val authMode: PlatformSystemAuthMode,
-    val db: PlatformSystemDb,
-    val migrations: PlatformSystemMigrations,
-    val health: PlatformSystemHealth
-)
-
-@Serializable
 data class Event(
     val id: String,
     @SerialName("club_id") val clubId: String,
@@ -1899,13 +1899,13 @@ data class Event(
 @Serializable
 data class EventCreate(
     @SerialName("club_id") val clubId: String,
-    val type: EventType? = EventType.TRAINING,
+    val type: EventType? = null,
     val title: String,
     val note: String? = null,
     val location: String? = null,
     @SerialName("starts_at") val startsAt: String,
     @SerialName("ends_at") val endsAt: String,
-    val audience: EventAudience? = EventAudience.TEAMS,
+    val audience: EventAudience? = null,
     @SerialName("team_ids") val teamIds: List<String>? = emptyList()
 )
 
@@ -1936,19 +1936,6 @@ data class AttendanceUpsert(
 )
 
 @Serializable
-data class EventRideRider(
-    val id: String,
-    @SerialName("ride_id") val rideId: String,
-    @SerialName("member_id") val memberId: String,
-    @SerialName("member_first_name") val memberFirstName: String,
-    @SerialName("member_last_name") val memberLastName: String,
-    @SerialName("angemeldet_von_profile_id") val angemeldetVonProfileId: String?,
-    val status: EventRideRiderStatus,
-    @SerialName("created_at") val createdAt: String,
-    @SerialName("updated_at") val updatedAt: String
-)
-
-@Serializable
 data class EventRide(
     val id: String,
     @SerialName("club_id") val clubId: String,
@@ -1965,6 +1952,19 @@ data class EventRide(
     val rueckrufnummer: String?,
     @SerialName("kontakt_sichtbar") val kontaktSichtbar: Boolean,
     val riders: List<EventRideRider>,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("updated_at") val updatedAt: String
+)
+
+@Serializable
+data class EventRideRider(
+    val id: String,
+    @SerialName("ride_id") val rideId: String,
+    @SerialName("member_id") val memberId: String,
+    @SerialName("member_first_name") val memberFirstName: String,
+    @SerialName("member_last_name") val memberLastName: String,
+    @SerialName("angemeldet_von_profile_id") val angemeldetVonProfileId: String?,
+    val status: EventRideRiderStatus,
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String
 )
@@ -2081,7 +2081,7 @@ data class CompetitionCreate(
     @SerialName("starts_at") val startsAt: String,
     @SerialName("ends_at") val endsAt: String,
     @SerialName("registration_deadline") val registrationDeadline: String? = null,
-    val status: CompetitionStatus? = CompetitionStatus.UPCOMING
+    val status: CompetitionStatus? = null
 )
 
 @Serializable
@@ -2092,6 +2092,13 @@ data class CompetitionUpdate(
     @SerialName("ends_at") val endsAt: String? = null,
     @SerialName("registration_deadline") val registrationDeadline: String? = null,
     val status: CompetitionStatus? = null
+)
+
+@Serializable
+data class CompetitionStandings(
+    @SerialName("competition_id") val competitionId: String,
+    val name: String,
+    val rows: List<CompetitionStandingRow>
 )
 
 @Serializable
@@ -2109,13 +2116,6 @@ data class CompetitionStandingRow(
     @SerialName("total_score") val totalScore: Double?,
     val placement: Long?,
     val delta: Double?
-)
-
-@Serializable
-data class CompetitionStandings(
-    @SerialName("competition_id") val competitionId: String,
-    val name: String,
-    val rows: List<CompetitionStandingRow>
 )
 
 @Serializable
@@ -2318,18 +2318,6 @@ data class SupportTicket(
 )
 
 @Serializable
-data class SupportMessage(
-    val id: String,
-    @SerialName("ticket_id") val ticketId: String,
-    @SerialName("club_id") val clubId: String,
-    @SerialName("author_profile_id") val authorProfileId: String,
-    @SerialName("author_name") val authorName: String?,
-    @SerialName("author_kind") val authorKind: SupportActor,
-    val body: String,
-    @SerialName("created_at") val createdAt: String
-)
-
-@Serializable
 data class SupportTicketDetail(
     val id: String,
     @SerialName("club_id") val clubId: String,
@@ -2346,6 +2334,18 @@ data class SupportTicketDetail(
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String,
     val messages: List<SupportMessage>
+)
+
+@Serializable
+data class SupportMessage(
+    val id: String,
+    @SerialName("ticket_id") val ticketId: String,
+    @SerialName("club_id") val clubId: String,
+    @SerialName("author_profile_id") val authorProfileId: String,
+    @SerialName("author_name") val authorName: String?,
+    @SerialName("author_kind") val authorKind: SupportActor,
+    val body: String,
+    @SerialName("created_at") val createdAt: String
 )
 
 @Serializable
@@ -2422,7 +2422,7 @@ data class Facility(
 data class FacilityCreate(
     @SerialName("club_id") val clubId: String,
     val name: String,
-    val kind: FacilityKind? = FacilityKind.HALL,
+    val kind: FacilityKind? = null,
     val address: String? = null,
     val capacity: Long? = null,
     val notes: String? = null
@@ -2461,7 +2461,7 @@ data class FacilityBookingCreate(
     val title: String,
     @SerialName("starts_at") val startsAt: String,
     @SerialName("ends_at") val endsAt: String,
-    val status: BookingStatus? = BookingStatus.CONFIRMED
+    val status: BookingStatus? = null
 )
 
 @Serializable
@@ -2494,7 +2494,7 @@ data class EquipmentCreate(
     val category: String? = null,
     @SerialName("total_quantity") val totalQuantity: Long? = 1L,
     @SerialName("available_quantity") val availableQuantity: Long? = null,
-    val condition: EquipmentCondition? = EquipmentCondition.GOOD,
+    val condition: EquipmentCondition? = null,
     val notes: String? = null
 )
 
@@ -2516,7 +2516,7 @@ data class EquipmentReservationCreate(
     val quantity: Long? = 1L,
     @SerialName("from_at") val fromAt: String,
     @SerialName("to_at") val toAt: String,
-    val status: ReservationStatus? = ReservationStatus.ACTIVE
+    val status: ReservationStatus? = null
 )
 
 @Serializable
@@ -2630,7 +2630,7 @@ data class DutyEntryCreate(
     @SerialName("member_id") val memberId: String,
     val hours: Double,
     @SerialName("activity_date") val activityDate: String,
-    val kind: DutyKind? = DutyKind.TRAINING,
+    val kind: DutyKind? = null,
     val note: String? = null,
     val approved: Boolean? = false
 )
@@ -2714,7 +2714,7 @@ data class CheckinCreate(
     @SerialName("club_id") val clubId: String,
     @SerialName("member_id") val memberId: String,
     @SerialName("event_id") val eventId: String? = null,
-    val method: CheckinMethod? = CheckinMethod.QR,
+    val method: CheckinMethod? = null,
     @SerialName("checked_in_at") val checkedInAt: String? = null
 )
 
@@ -2828,6 +2828,21 @@ data class DocumentCreate(
 )
 
 @Serializable
+data class ReportSummary(
+    @SerialName("club_id") val clubId: String,
+    @SerialName("members_total") val membersTotal: Long?,
+    @SerialName("members_active") val membersActive: Long?,
+    @SerialName("members_by_role") val membersByRole: List<ReportRoleCount>,
+    @SerialName("members_by_team") val membersByTeam: List<ReportTeamCount>,
+    @SerialName("attendance_rate") val attendanceRate: Double?,
+    @SerialName("open_invoices_total_cents") val openInvoicesTotalCents: Long?,
+    @SerialName("open_invoices_count") val openInvoicesCount: Long?,
+    val medals: ReportMedalCounts,
+    @SerialName("upcoming_events_count") val upcomingEventsCount: Long?,
+    @SerialName("upcoming_events") val upcomingEvents: List<ReportUpcomingEvent>
+)
+
+@Serializable
 data class ReportRoleCount(
     val role: ClubRole,
     val count: Long?
@@ -2856,18 +2871,19 @@ data class ReportUpcomingEvent(
 )
 
 @Serializable
-data class ReportSummary(
+data class AnnualReport(
     @SerialName("club_id") val clubId: String,
-    @SerialName("members_total") val membersTotal: Long?,
-    @SerialName("members_active") val membersActive: Long?,
-    @SerialName("members_by_role") val membersByRole: List<ReportRoleCount>,
-    @SerialName("members_by_team") val membersByTeam: List<ReportTeamCount>,
-    @SerialName("attendance_rate") val attendanceRate: Double?,
-    @SerialName("open_invoices_total_cents") val openInvoicesTotalCents: Long?,
-    @SerialName("open_invoices_count") val openInvoicesCount: Long?,
-    val medals: ReportMedalCounts,
-    @SerialName("upcoming_events_count") val upcomingEventsCount: Long?,
-    @SerialName("upcoming_events") val upcomingEvents: List<ReportUpcomingEvent>
+    val year: Long?,
+    @SerialName("income_cents") val incomeCents: Long?,
+    @SerialName("expense_cents") val expenseCents: Long?,
+    @SerialName("net_cents") val netCents: Long?,
+    @SerialName("by_category") val byCategory: List<AnnualCategoryRow>,
+    @SerialName("prev_year") val prevYear: AnnualYearTotals,
+    @SerialName("net_delta_cents") val netDeltaCents: Long?,
+    @SerialName("donations_total_cents") val donationsTotalCents: Long?,
+    @SerialName("donations_count") val donationsCount: Long?,
+    @SerialName("open_items_count") val openItemsCount: Long?,
+    @SerialName("open_items_total_cents") val openItemsTotalCents: Long?
 )
 
 @Serializable
@@ -2884,22 +2900,6 @@ data class AnnualYearTotals(
     @SerialName("income_cents") val incomeCents: Long?,
     @SerialName("expense_cents") val expenseCents: Long?,
     @SerialName("net_cents") val netCents: Long?
-)
-
-@Serializable
-data class AnnualReport(
-    @SerialName("club_id") val clubId: String,
-    val year: Long?,
-    @SerialName("income_cents") val incomeCents: Long?,
-    @SerialName("expense_cents") val expenseCents: Long?,
-    @SerialName("net_cents") val netCents: Long?,
-    @SerialName("by_category") val byCategory: List<AnnualCategoryRow>,
-    @SerialName("prev_year") val prevYear: AnnualYearTotals,
-    @SerialName("net_delta_cents") val netDeltaCents: Long?,
-    @SerialName("donations_total_cents") val donationsTotalCents: Long?,
-    @SerialName("donations_count") val donationsCount: Long?,
-    @SerialName("open_items_count") val openItemsCount: Long?,
-    @SerialName("open_items_total_cents") val openItemsTotalCents: Long?
 )
 
 @Serializable
@@ -2968,8 +2968,8 @@ data class LockerCreate(
     @SerialName("club_id") val clubId: String,
     val label: String,
     val location: String? = null,
-    val status: LockerStatus? = LockerStatus.FREE,
-    val size: LockerSize? = LockerSize.MITTEL,
+    val status: LockerStatus? = null,
+    val size: LockerSize? = null,
     @SerialName("price_per_month_cents") val pricePerMonthCents: Long? = null,
     @SerialName("assigned_member_id") val assignedMemberId: String? = null,
     val note: String? = null
@@ -3014,7 +3014,7 @@ data class LockerRentalCreate(
     @SerialName("price_per_month_cents") val pricePerMonthCents: Long? = null,
     @SerialName("start_on") val startOn: String,
     @SerialName("end_on") val endOn: String? = null,
-    val status: LockerRentalStatus? = LockerRentalStatus.AKTIV,
+    val status: LockerRentalStatus? = null,
     val note: String? = null
 )
 
@@ -3205,17 +3205,17 @@ data class BankTransactionCreate(
 )
 
 @Serializable
+data class BankTransactionImport(
+    @SerialName("club_id") val clubId: String,
+    val rows: List<BankTransactionImportRow>
+)
+
+@Serializable
 data class BankTransactionImportRow(
     @SerialName("booked_on") val bookedOn: String,
     @SerialName("amount_cents") val amountCents: Long,
     val purpose: String? = null,
     val counterparty: String? = null
-)
-
-@Serializable
-data class BankTransactionImport(
-    @SerialName("club_id") val clubId: String,
-    val rows: List<BankTransactionImportRow>
 )
 
 @Serializable
@@ -3300,18 +3300,18 @@ data class MembershipCategoryUpdate(
 )
 
 @Serializable
+data class MemberFeeSummary(
+    @SerialName("club_id") val clubId: String,
+    @SerialName("by_period") val byPeriod: List<MemberFeeSummaryBucket>,
+    @SerialName("total_annual_cents") val totalAnnualCents: Long?
+)
+
+@Serializable
 data class MemberFeeSummaryBucket(
     val period: MembershipPeriod,
     val count: Long?,
     @SerialName("amount_cents") val amountCents: Long?,
     @SerialName("annual_cents") val annualCents: Long?
-)
-
-@Serializable
-data class MemberFeeSummary(
-    @SerialName("club_id") val clubId: String,
-    @SerialName("by_period") val byPeriod: List<MemberFeeSummaryBucket>,
-    @SerialName("total_annual_cents") val totalAnnualCents: Long?
 )
 
 @Serializable
@@ -3373,7 +3373,7 @@ data class SepaMandateCreate(
     @SerialName("iban_last4") val ibanLast4: String? = null,
     @SerialName("account_holder") val accountHolder: String,
     @SerialName("signed_on") val signedOn: String? = null,
-    val status: SepaMandateStatus? = SepaMandateStatus.ACTIVE
+    val status: SepaMandateStatus? = null
 )
 
 @Serializable
@@ -3415,6 +3415,17 @@ data class Product(
 )
 
 @Serializable
+data class DunningRunResult(
+    @SerialName("club_id") val clubId: String,
+    @SerialName("dry_run") val dryRun: Boolean,
+    @SerialName("as_of") val asOf: String,
+    @SerialName("timeline_days") val timelineDays: List<Long>,
+    val actions: List<DunningAction>,
+    val applied: Long,
+    val summary: DunningRunResultSummary
+)
+
+@Serializable
 data class DunningAction(
     @SerialName("invoice_id") val invoiceId: String,
     val number: String,
@@ -3429,20 +3440,19 @@ data class DunningAction(
 )
 
 @Serializable
-data class DunningRunResult(
-    @SerialName("club_id") val clubId: String,
-    @SerialName("dry_run") val dryRun: Boolean,
-    @SerialName("as_of") val asOf: String,
-    @SerialName("timeline_days") val timelineDays: List<Long>,
-    val actions: List<DunningAction>,
-    val applied: Long,
-    val summary: DunningRunResultSummary
-)
-
-@Serializable
 data class DunningRunRequest(
     @SerialName("dry_run") val dryRun: Boolean? = true,
     @SerialName("as_of") val asOf: String? = null
+)
+
+@Serializable
+data class DunningApplyResult(
+    @SerialName("club_id") val clubId: String,
+    @SerialName("to_stage") val toStage: Long,
+    val action: DunningLogAction,
+    val applied: Long,
+    val skipped: List<DunningSkip>,
+    val log: List<DunningLogEntry>
 )
 
 @Serializable
@@ -3464,16 +3474,6 @@ data class DunningLogEntry(
     @SerialName("fee_cents") val feeCents: Long?,
     @SerialName("interest_cents") val interestCents: Long?,
     @SerialName("created_at") val createdAt: String
-)
-
-@Serializable
-data class DunningApplyResult(
-    @SerialName("club_id") val clubId: String,
-    @SerialName("to_stage") val toStage: Long,
-    val action: DunningLogAction,
-    val applied: Long,
-    val skipped: List<DunningSkip>,
-    val log: List<DunningLogEntry>
 )
 
 @Serializable

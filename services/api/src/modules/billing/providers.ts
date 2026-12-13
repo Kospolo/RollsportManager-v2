@@ -58,7 +58,7 @@ export const stripeEventSchema = z
   .object({
     id: z.string().min(1),
     type: z.string().min(1),
-    data: z.object({ object: z.record(z.unknown()).optional() }).optional(),
+    data: z.object({ object: z.record(z.string(), z.unknown()).optional() }).optional(),
   })
   .passthrough();
 

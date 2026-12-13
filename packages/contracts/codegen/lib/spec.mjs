@@ -105,7 +105,14 @@ export function normalize(schema) {
         kind: "string",
         nullable,
         format: schema.format,
-        enumValues: Array.isArray(schema.enum) ? [...schema.enum] : undefined,
+        // zod 4 / zod-to-openapi 9 listet bei einem nullable-Enum `null` ALS
+        // Enum-Member (zusaetzlich zu `nullable: true`). `null` ist aber kein
+        // String-Case — die Nullability traegt ausschliesslich `nullable` (oben).
+        // Ohne diesen Filter versucht die Codegen aus `null` einen Bezeichner zu
+        // bilden (swiftIdent/pascalCase) und stuerzt ab.
+        enumValues: Array.isArray(schema.enum)
+          ? schema.enum.filter((v) => v !== null)
+          : undefined,
       };
     case "integer":
       return { kind: "integer", nullable };
