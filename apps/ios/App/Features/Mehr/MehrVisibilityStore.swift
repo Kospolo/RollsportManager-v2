@@ -129,8 +129,11 @@ final class MehrVisibilityStore: ObservableObject {
         let untiled = known.subtracting(MehrVisibility.referencedModuleKeys).sorted()
         if !untiled.isEmpty {
             // Kein Fehler: der Server darf Module haben, für die es (noch)
-            // keine Kachel gibt. Nur laut genug, dass es jemand mitbekommt.
+            // keine Kachel gibt. Nur laut genug, dass es jemand mitbekommt —
+            // aber nicht ins Release-Gerätelog (nur DEBUG).
+            #if DEBUG
             print("[MehrVisibility] Module ohne Kachel: \(untiled.joined(separator: ", "))")
+            #endif
         }
         if !unknown.isEmpty {
             assertionFailure(

@@ -190,20 +190,30 @@ struct ChatMessageBubble: View {
         }
     }
 
+    /// Zieht den Storage-Key aus einer Medien-URL/-Pfad (".../media/{key}" →
+    /// "{key}"). Liefert nil, wenn kein /media/-Pfad vorliegt — dann wird das
+    /// Bild bewusst NICHT geladen (keine unauthentifizierte Fremd-Last).
+    private static func mediaKey(from urlString: String?) -> String? {
+        guard let urlString, let range = urlString.range(of: "/media/") else { return nil }
+        let key = String(urlString[range.upperBound...])
+        return key.isEmpty ? nil : key
+    }
+
     private var bubble: some View {
         // Blase umschließt den Inhalt; die Seite steuert der Spacer außen.
         // Kein maxWidth: .infinity innen (das würde JEDE Blase auf volle
         // Breite ziehen) — Zeit richtet sich über die VStack-Ausrichtung aus.
         VStack(alignment: isOwn ? .trailing : .leading, spacing: Theme.Spacing.s1) {
-            if let urlString = message.imageUrl, let url = URL(string: urlString) {
-                AsyncImage(url: url) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    Rectangle().fill(Theme.Colors.bgSunken)
-                }
-                .frame(maxWidth: 240, maxHeight: 240)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.m, style: .continuous))
-                .accessibilityLabel(Text("chat.image.a11y"))
+            if let key = Self.mediaKey(from: message.imageUrl) {
+                // Chat-Bilder sind auth-pflichtige Medien (GET /media/{key} mit
+                // Bearer). Ein nacktes AsyncImage(url:) setzt KEINEN Authorization-
+                // Header — es bekäme 401/leer, oder (bei absoluter Fremd-URL) würde
+                // Medien an der App-Auth vorbei geladen. Daher über MediaImage, das
+                // den Token trägt; eine URL ohne /media/-Pfad wird nicht geladen.
+                MediaImage(key: key, contentMode: .fill)
+                    .frame(maxWidth: 240, maxHeight: 240)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.m, style: .continuous))
+                    .accessibilityLabel(Text("chat.image.a11y"))
             }
             if let body = message.body, !body.isEmpty {
                 Text(verbatim: body)

@@ -23,11 +23,19 @@ enum DevConfig {
     static let baseURLDefaultsKey = "rsm.dev.baseURL"
 
     /// Effektive Basis-URL: Override aus UserDefaults, sonst Default.
+    ///
+    /// Der Override greift NUR in DEBUG. Im RELEASE-Build wird er bewusst
+    /// ignoriert: sonst koennte, wer App-UserDefaults schreiben kann (Jailbreak,
+    /// Backup-Manipulation, MDM), den gesamten API-Verkehr der Live-App auf einen
+    /// fremden Host umlenken (Token-/Datenabgriff). Produktiv zaehlt allein
+    /// defaultBaseURL.
     static var baseURL: URL {
+#if DEBUG
         if let raw = UserDefaults.standard.string(forKey: baseURLDefaultsKey),
            let url = URL(string: raw) {
             return url
         }
+#endif
         return defaultBaseURL
     }
 
