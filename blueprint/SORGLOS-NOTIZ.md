@@ -796,3 +796,32 @@ fail-closed; für **Tabellen** war sie es nie — wer morgen eine Tabelle mit `i
 stattdessen die **Lese**türen ab. Der Betreiber kann also weiterhin z. B. einen Trainingsslot anlegen — aber
 keine Check-ins, Beurteilungen oder Chatnachrichten mehr lesen. Ob er auch die Schreibrechte verlieren soll,
 ist eine eigene Entscheidung des Chefs.
+
+---
+
+## ✅ MEILENSTEIN 2026-12-13 — Sicherheits-Audit umgesetzt + zod-4-Migration LIVE
+
+**Audit (4 Agenten) abgearbeitet und deployt (`main`, bis Commit `90423f4`, origin gepusht):**
+- **Kinderschutz-Leck geschlossen:** `GET /media/:key` hatte im `club_members`-Zweig KEINEN Consent-Check →
+  Avatar-Bytes von Kindern ohne Foto-Einwilligung abrufbar. Jetzt fail-closed
+  (`has_internal_photo_consent OR can_act_for_member`). Zwei PATCH-Antworten (Stammdaten/Rolle) leakten
+  `avatar_url` → `gateAvatarConsent()`. **Auf Prod verifiziert: Avatar eines Mitglieds mit Consent=false → HTTP 404.**
+- **Next.js kritisch aktualisiert** (Image-Optimization RCE/SSRF), web 0 Prod-Vulns.
+- **Superadmin-Upload-Bug** (operator-access las multipart als JSON) + **System-Tab 500**
+  (`auth_mode` enum ohne `selfhosted`) gefixt.
+- **iOS gehärtet:** Token in **Keychain** statt UserDefaults; DevConfig-Host-Override nur `#if DEBUG`;
+  Chat-Bilder nur noch Bearer-authentifiziert über `/media`.
+
+**zod 3→4 + @hono/zod-openapi 0.19→1 (letzte high-Advisory GHSA-mrhx-c7xc-m3w5 weg):**
+- Nur Breakage war 6× `z.record(x)`→2-Argument; Codegen filtert `null`-Enum-Member aus zod-to-openapi-9.
+- Gates grün: tsc (api+web), vitest 296/297 (1 Fehler = vorbestehender Dev-Login-CORS-Test, zod-fremd),
+  contracts inkl. swiftc. `npm audit --omit=dev`: zod-Kette **weg** (vorher 10 Advisories → 0).
+- **Prod-Deploy verifiziert:** API bootet auf zod 4 (auth mode selfhosted), Login → 200,
+  `/platform/system` → 200 (war 500), Kinderschutz-404 (s. o.), web healthy.
+
+**iOS neu gebaut (zod4-Contracts) + installiert** auf iPhone 16 Pro Max (`00008140-001978910206801C`)
+und iPadMG (`00008112-000E60CA3E9A601E`) — NICHT Jonas-iPad. Signatur via ASC-Key (bestätigt funktionsfähig).
+
+**⚠️ Noch offen (Audit-Nachzügler, nicht kritisch):** CSP `script-src` strikt + Token → httpOnly-Cookie (web);
+Entitlement-Race (DB-Unique-Index); E-Mail-Verifikation; Events Edit/Delete in iOS (Feature-Entscheidung);
+Betreiber-Konsole im Mock-Default sichtbar (niedrig).
