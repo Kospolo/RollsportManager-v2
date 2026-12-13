@@ -34,11 +34,25 @@ export function useData<T>(
   });
   const tokenRef = useRef(0);
   const [generation, setGeneration] = useState(0);
+  // Die deps des letzten Laufs — um einen echten deps-WECHSEL von einem
+  // reload() (gleiche deps) zu unterscheiden.
+  const prevDeps = useRef<readonly unknown[] | null>(null);
 
   const reload = useCallback(() => setGeneration((g) => g + 1), []);
 
   useEffect(() => {
     const token = ++tokenRef.current;
+    // Haben sich die deps geändert (z. B. Navigation /mitglieder/A → /B)?
+    // Dann NICHT den alten Stand als "ready" stehen lassen — das zeigte kurz
+    // die Daten von A unter der URL von B (Datenverwechslung). Stattdessen auf
+    // loading zurück. Nur bei reload() (deps unverändert) bleibt der letzte
+    // Stand sichtbar (kein Flackern).
+    const depsChanged =
+      prevDeps.current !== null &&
+      (prevDeps.current.length !== deps.length ||
+        prevDeps.current.some((v, i) => !Object.is(v, deps[i])));
+    prevDeps.current = deps;
+    if (depsChanged) setSlot({ token: -1, state: LOADING });
     load(data)
       .then((result) => {
         setSlot((current) =>
