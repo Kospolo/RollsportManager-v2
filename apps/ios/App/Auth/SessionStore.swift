@@ -11,12 +11,14 @@ struct DevSession: Codable, Equatable {
     var isExpired: Bool { expiresAt <= Date() }
 }
 
-/// Auth-Zustand der App: Persona-Login gegen den lokalen Dev-Stack.
+/// Auth-Zustand der App: Login gegen die (Dev- oder Prod-)API.
 ///
-/// WICHTIG (bewusste Dev-Entscheidung): Das Token liegt in UserDefaults,
-/// NICHT im Keychain. Es ist ein 12-h-Dev-Token des lokalen Stacks ohne
-/// jeden Wert außerhalb dieser Maschine. Sobald echte GoTrue-Logins kommen,
-/// MUSS hier Keychain-Storage rein — dieser Kommentar ist der Marker dafür.
+/// Der Session-Blob (Bearer-Token + Profil) liegt in der KEYCHAIN
+/// (`KeychainStore`, Zugriffsklasse WhenUnlockedThisDeviceOnly) — NICHT mehr in
+/// UserDefaults. Grund: seit den echten Logins (`signIn`/`register`) ist das ein
+/// gültiger Produktions-Token; im Klartext-UserDefaults wäre er aus Backup/
+/// Dateizugriff auslesbar (Kinderdaten!). `restore()` hebt eine evtl. noch in
+/// UserDefaults liegende Alt-Session einmalig in die Keychain.
 @MainActor
 final class SessionStore: ObservableObject {
     @Published private(set) var session: DevSession?
@@ -33,7 +35,11 @@ final class SessionStore: ObservableObject {
     /// Zugriff append-only. Wer die id ohne Betreiber-Claim setzt, bekommt 403/leer.
     @Published private(set) var operatorClub: OperatorClub?
 
+    /// Alt-Ablage (UserDefaults) — nur noch für die einmalige Migration gelesen.
     private static let defaultsKey = "rsm.dev.session"
+    /// Keychain-Koordinaten des Session-Blobs.
+    private static let keychainService = "de.rollsportmanager.ios"
+    private static let keychainAccount = "session"
 
     /// API-Client mit Bearer-Token aus der aktuellen Session.
     /// Screen-Teams holen sich den Client IMMER hier (nie selbst bauen),
@@ -289,10 +295,12 @@ final class SessionStore: ObservableObject {
         // selben Gerät mit einem fremden „aktiven Verein" da (der clubId-Getter
         // ist zwar fail-closed, aber sauber ist sauber).
         operatorClub = nil
+        KeychainStore.delete(service: Self.keychainService, account: Self.keychainAccount)
+        // Alt-Ablage ebenfalls räumen (falls noch vorhanden).
         UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
     }
 
-    // MARK: - Persistenz (UserDefaults — Dev only, s. Kopf-Kommentar)
+    // MARK: - Persistenz (Keychain)
 
     private func apply(_ session: DevSession) {
         self.session = session
@@ -301,12 +309,18 @@ final class SessionStore: ObservableObject {
 
     private func persist(_ session: DevSession) {
         guard let data = try? JSONEncoder().encode(session) else { return }
-        UserDefaults.standard.set(data, forKey: Self.defaultsKey)
+        KeychainStore.save(data, service: Self.keychainService, account: Self.keychainAccount)
     }
 
     private func restore() {
+        // Migration: eine früher in UserDefaults (Klartext) abgelegte Session
+        // einmalig in die Keychain heben und aus UserDefaults entfernen.
+        if let legacy = UserDefaults.standard.data(forKey: Self.defaultsKey) {
+            KeychainStore.save(legacy, service: Self.keychainService, account: Self.keychainAccount)
+            UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
+        }
         guard
-            let data = UserDefaults.standard.data(forKey: Self.defaultsKey),
+            let data = KeychainStore.load(service: Self.keychainService, account: Self.keychainAccount),
             let stored = try? JSONDecoder().decode(DevSession.self, from: data),
             !stored.isExpired
         else { return }
