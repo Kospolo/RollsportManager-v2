@@ -70,9 +70,12 @@ export function createMemoryBilling(products: Record<string, string> = DEFAULT_P
       return entitlements.get(entitlementKey(subjectType, subjectId, entitlement));
     },
 
-    async insertEntitlement(row) {
+    async insertEntitlement(row): Promise<boolean> {
       const key = entitlementKey(row.subject_type, row.subject_id, row.entitlement);
+      // ON CONFLICT DO NOTHING: a row already present wins, we report the miss.
+      if (entitlements.has(key)) return false;
       entitlements.set(key, { id: randomUUID(), ...row });
+      return true;
     },
 
     async updateEntitlement(id, patch) {

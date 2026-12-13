@@ -11,7 +11,12 @@ import {
   canTransition,
   readEntitlementStatus,
 } from '../src/modules/billing/entitlements.js';
-import type { EntitlementChange, EntitlementStatus } from '../src/modules/billing/entitlements.js';
+import type {
+  EntitlementChange,
+  EntitlementRow,
+  EntitlementStatus,
+  EntitlementStore,
+} from '../src/modules/billing/entitlements.js';
 import { createMemoryBilling } from './helpers/memory-billing-store.js';
 
 const CLUB = 'c1ab0000-0000-4000-8000-000000000001';
@@ -168,5 +173,62 @@ describe('applyEntitlementChange (the single writer)', () => {
     await applyEntitlementChange(store, withoutValidUntil);
     const row = entitlements.get(entitlementKey('club', CLUB, 'club_license'))!;
     expect(row.valid_until).toBe('2026-09-01T00:00:00.000Z');
+  });
+
+  it('folds a lost create race into a validated transition (no dup, no dropped change)', async () => {
+    const base = createMemoryBilling();
+    const key = base.entitlementKey('club', CLUB, 'club_license');
+    // A concurrent writer already created the row as 'trial' - but it only
+    // becomes visible on the SECOND read (ON CONFLICT DO NOTHING synchronizes
+    // on the unique index until the other transaction commits).
+    const winner: EntitlementRow = {
+      id: '00000000-0000-4000-8000-0000000000ff',
+      subject_type: 'club',
+      subject_id: CLUB,
+      entitlement: 'club_license',
+      source: 'stripe',
+      product_id: null,
+      provider_ref: 'sub_winner',
+      valid_until: null,
+      metadata: { status: 'trial', tier: 'basic', audit: [] },
+    };
+    base.entitlements.set(key, winner);
+
+    let reads = 0;
+    const store: EntitlementStore = {
+      findProductByCode: base.store.findProductByCode,
+      async getEntitlement(st, si, e) {
+        reads += 1;
+        return reads === 1 ? undefined : base.store.getEntitlement(st, si, e);
+      },
+      async insertEntitlement() {
+        return false; // we lost the race: the winner inserted first
+      },
+      updateEntitlement: base.store.updateEntitlement,
+    };
+
+    const result = await applyEntitlementChange(store, change({ status: 'active' }));
+
+    expect(result).toMatchObject({ created: false, from_status: 'trial', status: 'active' });
+    const row = base.entitlements.get(key)!;
+    expect(row.metadata['status']).toBe('active'); // trial -> active applied, not dropped
+    expect((row.metadata['audit'] as unknown[]).length).toBe(1); // folded onto the winner
+  });
+
+  it('throws when an insert conflict leaves no visible row (unique index missing)', async () => {
+    const base = createMemoryBilling();
+    const store: EntitlementStore = {
+      findProductByCode: base.store.findProductByCode,
+      async getEntitlement() {
+        return undefined; // never visible
+      },
+      async insertEntitlement() {
+        return false; // conflict reported, yet nothing to re-read
+      },
+      updateEntitlement: base.store.updateEntitlement,
+    };
+    await expect(applyEntitlementChange(store, change({ status: 'active' }))).rejects.toThrow(
+      /conflict but no row is visible/,
+    );
   });
 });

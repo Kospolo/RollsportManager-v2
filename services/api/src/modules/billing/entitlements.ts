@@ -105,7 +105,13 @@ export interface EntitlementStore {
     subjectId: string,
     entitlement: string,
   ): Promise<EntitlementRow | undefined>;
-  insertEntitlement(row: NewEntitlementRow): Promise<void>;
+  /**
+   * Insert a new entitlement row. MUST be an upsert with ON CONFLICT DO
+   * NOTHING on (subject_type, subject_id, entitlement): returns `true` when the
+   * row was created, `false` when a CONCURRENT writer had already created it
+   * (lost the create race). Never produces a duplicate row.
+   */
+  insertEntitlement(row: NewEntitlementRow): Promise<boolean>;
   updateEntitlement(id: string, patch: EntitlementPatch): Promise<void>;
 }
 
@@ -159,11 +165,82 @@ function toIsoOrNull(v: string | Date | null): string | null {
   return v instanceof Date ? v.toISOString() : v;
 }
 
+/** Merge the new status/tier and one bounded audit entry into the metadata. */
+function buildMetadata(
+  existing: EntitlementRow | undefined,
+  change: EntitlementChange,
+  fromStatus: EntitlementStatus | undefined,
+): Record<string, unknown> {
+  const auditEntry = {
+    at: new Date().toISOString(),
+    actor: change.actor,
+    reason: change.reason,
+    from_status: fromStatus ?? null,
+    to_status: change.status,
+    tier: change.tier,
+  };
+  const previousAudit =
+    existing && Array.isArray(existing.metadata['audit'])
+      ? (existing.metadata['audit'] as unknown[])
+      : [];
+  return {
+    ...(existing?.metadata ?? {}),
+    status: change.status,
+    tier: change.tier,
+    audit: [...previousAudit, auditEntry].slice(-AUDIT_MAX_ENTRIES),
+  };
+}
+
+/** Structured audit log line - one per entitlement write, greppable. */
+function logEntitlementAudit(
+  change: EntitlementChange,
+  fromStatus: EntitlementStatus | undefined,
+): void {
+  console.info(
+    `[billing] entitlement audit: ${change.subject_type}/${change.subject_id} ` +
+      `${change.entitlement} ${fromStatus ?? '(new)'} -> ${change.status} ` +
+      `tier=${change.tier} source=${change.source} actor=${change.actor} reason=${change.reason}`,
+  );
+}
+
+/**
+ * Validate the state machine against an EXISTING row and update it in place.
+ * Shared by the normal transition path and the lost-a-create-race recovery.
+ */
+async function updateExisting(
+  store: EntitlementStore,
+  change: EntitlementChange,
+  productId: string | undefined,
+  existing: EntitlementRow,
+): Promise<AppliedEntitlement> {
+  const fromStatus = readEntitlementStatus(existing.metadata);
+  if (!canTransition(fromStatus, change.status)) {
+    throw new EntitlementTransitionError(fromStatus, change.status);
+  }
+  await store.updateEntitlement(existing.id, {
+    source: change.source,
+    provider_ref: change.provider_ref ?? existing.provider_ref,
+    valid_until:
+      change.valid_until !== undefined ? change.valid_until : toIsoOrNull(existing.valid_until),
+    metadata: buildMetadata(existing, change, fromStatus),
+    ...(productId !== undefined ? { product_id: productId } : {}),
+  });
+  logEntitlementAudit(change, fromStatus);
+  return { created: false, from_status: fromStatus, status: change.status, tier: change.tier };
+}
+
 /**
  * Apply one entitlement change - validates the state machine, resolves the
  * product code, appends an audit entry and upserts the row for
  * (subject_type, subject_id, entitlement). Callers MUST run this inside
  * withServiceRole() (webhook service / explicitly authorized system ops).
+ *
+ * Concurrency: the read below can be stale (a parallel transaction may create
+ * the row between our read and our insert). The unique index + ON CONFLICT DO
+ * NOTHING in insertEntitlement() turn that into a well-defined outcome: the
+ * loser of the race re-reads the winner's row and folds its change in as a
+ * normal, state-machine-validated transition. No duplicate row, no dropped
+ * event, and no reliance on a provider retry.
  */
 export async function applyEntitlementChange(
   store: EntitlementStore,
@@ -182,65 +259,48 @@ export async function applyEntitlementChange(
     change.subject_id,
     change.entitlement,
   );
-  const fromStatus = existing ? readEntitlementStatus(existing.metadata) : undefined;
 
-  if (fromStatus !== undefined) {
-    if (!canTransition(fromStatus, change.status)) {
-      throw new EntitlementTransitionError(fromStatus, change.status);
-    }
-  } else if (!INITIAL_STATUSES.includes(change.status)) {
+  // A row already exists: this is a transition (or an idempotent refresh).
+  if (existing) {
+    return updateExisting(store, change, productId, existing);
+  }
+
+  // No row seen. Only trial/active may OPEN an entitlement; past_due/canceled
+  // without a prior subscription is an out-of-order or misconfigured event.
+  if (!INITIAL_STATUSES.includes(change.status)) {
     throw new BillingError(
       `a new entitlement cannot start in status '${change.status}' (allowed: ${INITIAL_STATUSES.join(', ')})`,
     );
   }
 
-  const auditEntry = {
-    at: new Date().toISOString(),
-    actor: change.actor,
-    reason: change.reason,
-    from_status: fromStatus ?? null,
-    to_status: change.status,
-    tier: change.tier,
-  };
-  const previousAudit =
-    existing && Array.isArray(existing.metadata['audit'])
-      ? (existing.metadata['audit'] as unknown[])
-      : [];
-  const metadata: Record<string, unknown> = {
-    ...(existing?.metadata ?? {}),
-    status: change.status,
-    tier: change.tier,
-    audit: [...previousAudit, auditEntry].slice(-AUDIT_MAX_ENTRIES),
-  };
+  const inserted = await store.insertEntitlement({
+    subject_type: change.subject_type,
+    subject_id: change.subject_id,
+    entitlement: change.entitlement,
+    source: change.source,
+    product_id: productId ?? null,
+    provider_ref: change.provider_ref ?? null,
+    valid_until: change.valid_until ?? null,
+    metadata: buildMetadata(undefined, change, undefined),
+  });
 
-  if (existing) {
-    await store.updateEntitlement(existing.id, {
-      source: change.source,
-      provider_ref: change.provider_ref ?? existing.provider_ref,
-      valid_until:
-        change.valid_until !== undefined ? change.valid_until : toIsoOrNull(existing.valid_until),
-      metadata,
-      ...(productId !== undefined ? { product_id: productId } : {}),
-    });
-  } else {
-    await store.insertEntitlement({
-      subject_type: change.subject_type,
-      subject_id: change.subject_id,
-      entitlement: change.entitlement,
-      source: change.source,
-      product_id: productId ?? null,
-      provider_ref: change.provider_ref ?? null,
-      valid_until: change.valid_until ?? null,
-      metadata,
-    });
+  if (inserted) {
+    logEntitlementAudit(change, undefined);
+    return { created: true, from_status: undefined, status: change.status, tier: change.tier };
   }
 
-  // structured audit log line - one per entitlement write, greppable
-  console.info(
-    `[billing] entitlement audit: ${change.subject_type}/${change.subject_id} ` +
-      `${change.entitlement} ${fromStatus ?? '(new)'} -> ${change.status} ` +
-      `tier=${change.tier} source=${change.source} actor=${change.actor} reason=${change.reason}`,
+  // Lost the create race: the winner's row is now visible (ON CONFLICT DO
+  // NOTHING blocked on the unique index until the other transaction
+  // committed). Re-read and fold our change in as a validated transition.
+  const winner = await store.getEntitlement(
+    change.subject_type,
+    change.subject_id,
+    change.entitlement,
   );
-
-  return { created: !existing, from_status: fromStatus, status: change.status, tier: change.tier };
+  if (!winner) {
+    throw new BillingError(
+      'entitlement insert hit a conflict but no row is visible (unique index missing?)',
+    );
+  }
+  return updateExisting(store, change, productId, winner);
 }

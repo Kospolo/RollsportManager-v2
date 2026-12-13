@@ -316,6 +316,15 @@ values ('club', 'c1ab0000-0000-4000-8000-000000000001', 'club_license', 'manual'
 commit;
 "
 
+# 5c.1 Entitlement-Race: eine zweite Zeile fuer dasselbe (subject_type,
+#       subject_id, entitlement) verletzt den Unique-Index aus 0090 (23505) —
+#       auch als Superuser, der RLS/Grants umgeht. Der Seed traegt bereits eine
+#       club_license fuer den Demo-Verein, dies ist also ein echtes Duplikat.
+expect_error "duplicate entitlement blocked (unique index 0090)" "
+insert into app.entitlements (subject_type, subject_id, entitlement, source)
+values ('club', 'c1ab0000-0000-4000-8000-000000000001', 'club_license', 'manual');
+"
+
 # 5d. GoBD: ledger entries are immutable — even for the superuser
 expect_error "ledger UPDATE blocked (GoBD)" "
 update app.ledger_entries set amount_cents = 0
