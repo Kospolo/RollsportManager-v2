@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { AuthProvider } from "@/lib/auth";
 import { OperatorBanner } from "@/components/shell/OperatorBanner";
 import { PreferencesBoot } from "@/lib/boot/PreferencesBoot";
@@ -18,20 +19,23 @@ export const metadata: Metadata = {
     "Vereins-Management für Rollkunstlauf: Termine, Mitglieder, Küren, Wettkampf und Finanzen.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Nonce aus proxy.ts (x-nonce) — die beiden Inline-Boot-Skripte duerfen unter
+  // der strikten script-src CSP nur MIT passendem Nonce laufen.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     // suppressHydrationWarning: das Inline-Script setzt data-theme (und der
     // I18nProvider ggf. lang) vor bzw. nach der Hydration am <html>-Element.
     <html lang="de" suppressHydrationWarning className={`${fontVariables} antialiased`}>
       <body className="min-h-dvh">
         {/* Läuft synchron vor dem ersten Paint — kein Theme-Flash. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {/* Ebenso synchron: Marken-/Akzentfarbe aus localStorage — kein Farb-Flash. */}
-        <script dangerouslySetInnerHTML={{ __html: brandInitScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: brandInitScript }} />
         <ThemeProvider>
           <I18nProvider>
             {/* Dev-Auth-Session (rsm.dev.auth) — im mock-Modus wirkungslos. */}

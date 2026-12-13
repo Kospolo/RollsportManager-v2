@@ -17,11 +17,14 @@
 // ============================================================================
 
 import { createMiddleware } from 'hono/factory';
+import { getCookie } from 'hono/cookie';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import type { JWTPayload } from 'jose';
 import { z } from '@hono/zod-openapi';
 import { getConfig } from '../config.js';
 import { problem } from './error.js';
+import { SESSION_COOKIE } from '../lib/session-cookie.js';
+import { isWebOriginAllowed } from '../lib/web-origins.js';
 
 // Enum order mirrors the DB (app.club_member_role): rank owner > admin >
 // moderator > treasurer > coach ... ('moderator' re-added in migration 0007).
@@ -96,9 +99,26 @@ async function verifyToken(token: string): Promise<JWTPayload> {
  * itself is the service; end users always carry role=authenticated.
  */
 export const requireAuth = createMiddleware<AuthEnv>(async (c, next) => {
+  // Zwei Identitaetsquellen:
+  //   1. Authorization: Bearer <token> — iOS/macOS (Keychain) und curl. Kein
+  //      Origin-Zwang: native Clients senden keinen Origin-Header.
+  //   2. httpOnly-Cookie rsm_session — die Web-App. NUR gueltig, wenn der Request
+  //      von einer erlaubten Web-Origin kommt (CSRF-Abwehr: ein cross-site
+  //      Angreifer koennte den Cookie zwar bei SameSite=Lax ohnehin kaum
+  //      mitschicken, aber so ist der Cookie-Pfad zusaetzlich hart an die
+  //      eigene Web-App gebunden).
   const header = c.req.header('authorization') ?? '';
-  const [scheme, token] = header.split(' ');
-  if (scheme?.toLowerCase() !== 'bearer' || !token) {
+  const [scheme, bearer] = header.split(' ');
+  let token: string | undefined;
+  if (scheme?.toLowerCase() === 'bearer' && bearer) {
+    token = bearer;
+  } else {
+    const cookieToken = getCookie(c, SESSION_COOKIE);
+    if (cookieToken && isWebOriginAllowed(c.req.header('origin') ?? '')) {
+      token = cookieToken;
+    }
+  }
+  if (!token) {
     throw problem(401, 'Unauthorized', 'Missing bearer token');
   }
 

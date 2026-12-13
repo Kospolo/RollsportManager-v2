@@ -78,12 +78,14 @@ export interface ClubUpdate {
   "brand_preset"?: "beere" | "petrol" | "indigo" | "wald" | "terra" | "pflaume" | "ozean" | null;
 }
 
-export interface ClubRegistrationResult {
-  "club": Club;
-  "member": ClubMember;
-  "join_code": string;
-  "trial_ends_at": string;
-}
+export type ClubRole = "owner" | "admin" | "moderator" | "treasurer" | "coach" | "member" | "guest_coach";
+export const ClubRoleValues: readonly ClubRole[] = ["owner", "admin", "moderator", "treasurer", "coach", "member", "guest_coach"] as const;
+
+export type MemberStatus = "pending" | "rejected" | "active" | "inactive" | "left";
+export const MemberStatusValues: readonly MemberStatus[] = ["pending", "rejected", "active", "inactive", "left"] as const;
+
+export type ProfileVisibility = "public" | "internal";
+export const ProfileVisibilityValues: readonly ProfileVisibility[] = ["public", "internal"] as const;
 
 export interface ClubMember {
   "id": string;
@@ -109,14 +111,12 @@ export interface ClubMember {
   "updated_at": string;
 }
 
-export type ClubRole = "owner" | "admin" | "moderator" | "treasurer" | "coach" | "member" | "guest_coach";
-export const ClubRoleValues: readonly ClubRole[] = ["owner", "admin", "moderator", "treasurer", "coach", "member", "guest_coach"] as const;
-
-export type MemberStatus = "pending" | "rejected" | "active" | "inactive" | "left";
-export const MemberStatusValues: readonly MemberStatus[] = ["pending", "rejected", "active", "inactive", "left"] as const;
-
-export type ProfileVisibility = "public" | "internal";
-export const ProfileVisibilityValues: readonly ProfileVisibility[] = ["public", "internal"] as const;
+export interface ClubRegistrationResult {
+  "club": Club;
+  "member": ClubMember;
+  "join_code": string;
+  "trial_ends_at": string;
+}
 
 export interface ClubRegistration {
   "name": string;
@@ -186,6 +186,9 @@ export interface ClubJoinCodeRevoked {
   "join_code_revoked_at": string;
 }
 
+export type AssignableClubRole = "admin" | "moderator" | "treasurer" | "coach" | "member" | "guest_coach";
+export const AssignableClubRoleValues: readonly AssignableClubRole[] = ["admin", "moderator", "treasurer", "coach", "member", "guest_coach"] as const;
+
 export interface ClubMemberCreate {
   "first_name": string;
   "last_name": string;
@@ -195,9 +198,6 @@ export interface ClubMemberCreate {
   "joined_on"?: string;
   "valid_until"?: string;
 }
-
-export type AssignableClubRole = "admin" | "moderator" | "treasurer" | "coach" | "member" | "guest_coach";
-export const AssignableClubRoleValues: readonly AssignableClubRole[] = ["admin", "moderator", "treasurer", "coach", "member", "guest_coach"] as const;
 
 export interface InviteQueued {
   "status": "queued";
@@ -264,28 +264,6 @@ export interface InvitationAcceptInput {
   "accept_privacy": boolean;
 }
 
-export interface MemberProfile {
-  "member": ClubMember;
-  "contact_visible": boolean;
-  "admin_contact_visible": boolean;
-  "self_profile_visible": boolean;
-  "joined_on_visible": boolean;
-  "roles": MemberRoleRef[];
-  "departments": MemberDepartmentRef[];
-  "routines": Routine[] | null;
-  "competition"?: MemberProfileCompetition;
-  "achievements": Achievement[] | null;
-  "attendance": Attendance[] | null;
-  "checkins": Checkin[] | null;
-  "duty"?: MemberProfileDuty;
-  "rsvps": EventRsvp[] | null;
-  "equipment": EquipmentReservation[] | null;
-  "finance"?: MemberProfileFinance;
-  "assessments": MemberAssessment[] | null;
-  "photos": MemberPhoto[] | null;
-  "consents": EffectiveConsent[] | null;
-}
-
 export interface MemberRoleRef {
   "role_id": string;
   "key": string;
@@ -298,6 +276,9 @@ export interface MemberDepartmentRef {
   "name": string;
   "is_lead": boolean;
 }
+
+export type RoutineStatus = "draft" | "ready" | "competition" | "archived";
+export const RoutineStatusValues: readonly RoutineStatus[] = ["draft", "ready", "competition", "archived"] as const;
 
 export interface Routine {
   "id": string;
@@ -320,13 +301,8 @@ export interface Routine {
   "updated_at": string;
 }
 
-export type RoutineStatus = "draft" | "ready" | "competition" | "archived";
-export const RoutineStatusValues: readonly RoutineStatus[] = ["draft", "ready", "competition", "archived"] as const;
-
-export interface MemberProfileCompetition {
-  "entries": CompetitionEntry[];
-  "scores": RoutineScore[];
-}
+export type CompetitionEntryStatus = "registered" | "confirmed" | "withdrawn";
+export const CompetitionEntryStatusValues: readonly CompetitionEntryStatus[] = ["registered", "confirmed", "withdrawn"] as const;
 
 export interface CompetitionEntry {
   "id": string;
@@ -334,9 +310,6 @@ export interface CompetitionEntry {
   "routine_id": string | null;
   "status": CompetitionEntryStatus;
 }
-
-export type CompetitionEntryStatus = "registered" | "confirmed" | "withdrawn";
-export const CompetitionEntryStatusValues: readonly CompetitionEntryStatus[] = ["registered", "confirmed", "withdrawn"] as const;
 
 export interface RoutineScore {
   "id": string;
@@ -352,6 +325,14 @@ export interface RoutineScore {
   "note": string | null;
 }
 
+export interface MemberProfileCompetition {
+  "entries": CompetitionEntry[];
+  "scores": RoutineScore[];
+}
+
+export type Medal = "gold" | "silver" | "bronze";
+export const MedalValues: readonly Medal[] = ["gold", "silver", "bronze"] as const;
+
 export interface Achievement {
   "id": string;
   "club_id": string;
@@ -366,8 +347,8 @@ export interface Achievement {
   "updated_at": string;
 }
 
-export type Medal = "gold" | "silver" | "bronze";
-export const MedalValues: readonly Medal[] = ["gold", "silver", "bronze"] as const;
+export type AttendanceStatus = "present" | "late" | "excused" | "absent";
+export const AttendanceStatusValues: readonly AttendanceStatus[] = ["present", "late", "excused", "absent"] as const;
 
 export interface Attendance {
   "id": string;
@@ -378,8 +359,8 @@ export interface Attendance {
   "checked_in_at": string | null;
 }
 
-export type AttendanceStatus = "present" | "late" | "excused" | "absent";
-export const AttendanceStatusValues: readonly AttendanceStatus[] = ["present", "late", "excused", "absent"] as const;
+export type CheckinMethod = "qr" | "manual";
+export const CheckinMethodValues: readonly CheckinMethod[] = ["qr", "manual"] as const;
 
 export interface Checkin {
   "id": string;
@@ -389,14 +370,6 @@ export interface Checkin {
   "method": CheckinMethod;
   "checked_in_at": string;
   "created_at": string;
-}
-
-export type CheckinMethod = "qr" | "manual";
-export const CheckinMethodValues: readonly CheckinMethod[] = ["qr", "manual"] as const;
-
-export interface MemberProfileDuty {
-  "requirements": DutyRequirement[];
-  "entries": DutyEntry[];
 }
 
 export interface DutyRequirement {
@@ -413,6 +386,9 @@ export interface DutyRequirement {
   "updated_at": string;
 }
 
+export type DutyKind = "training" | "helper" | "competition" | "other";
+export const DutyKindValues: readonly DutyKind[] = ["training", "helper", "competition", "other"] as const;
+
 export interface DutyEntry {
   "id": string;
   "club_id": string;
@@ -426,8 +402,13 @@ export interface DutyEntry {
   "updated_at": string;
 }
 
-export type DutyKind = "training" | "helper" | "competition" | "other";
-export const DutyKindValues: readonly DutyKind[] = ["training", "helper", "competition", "other"] as const;
+export interface MemberProfileDuty {
+  "requirements": DutyRequirement[];
+  "entries": DutyEntry[];
+}
+
+export type RsvpStatus = "going" | "declined" | "maybe" | "sick";
+export const RsvpStatusValues: readonly RsvpStatus[] = ["going", "declined", "maybe", "sick"] as const;
 
 export interface EventRsvp {
   "id": string;
@@ -439,8 +420,8 @@ export interface EventRsvp {
   "responded_at": string;
 }
 
-export type RsvpStatus = "going" | "declined" | "maybe" | "sick";
-export const RsvpStatusValues: readonly RsvpStatus[] = ["going", "declined", "maybe", "sick"] as const;
+export type ReservationStatus = "active" | "returned" | "cancelled";
+export const ReservationStatusValues: readonly ReservationStatus[] = ["active", "returned", "cancelled"] as const;
 
 export interface EquipmentReservation {
   "id": string;
@@ -455,15 +436,8 @@ export interface EquipmentReservation {
   "updated_at": string;
 }
 
-export type ReservationStatus = "active" | "returned" | "cancelled";
-export const ReservationStatusValues: readonly ReservationStatus[] = ["active", "returned", "cancelled"] as const;
-
-export interface MemberProfileFinance {
-  "invoices": Invoice[];
-  "member_fees": MemberFee[];
-  "sepa_mandates": SepaMandate[];
-  "donations": Donation[];
-}
+export type InvoiceStatus = "draft" | "open" | "partially_paid" | "paid" | "cancelled";
+export const InvoiceStatusValues: readonly InvoiceStatus[] = ["draft", "open", "partially_paid", "paid", "cancelled"] as const;
 
 export interface Invoice {
   "id": string;
@@ -489,8 +463,8 @@ export interface Invoice {
   "updated_at": string;
 }
 
-export type InvoiceStatus = "draft" | "open" | "partially_paid" | "paid" | "cancelled";
-export const InvoiceStatusValues: readonly InvoiceStatus[] = ["draft", "open", "partially_paid", "paid", "cancelled"] as const;
+export type MembershipPeriod = "monthly" | "quarterly" | "yearly" | "once";
+export const MembershipPeriodValues: readonly MembershipPeriod[] = ["monthly", "quarterly", "yearly", "once"] as const;
 
 export interface MemberFee {
   "id": string;
@@ -508,8 +482,8 @@ export interface MemberFee {
   "category_period"?: MembershipPeriod;
 }
 
-export type MembershipPeriod = "monthly" | "quarterly" | "yearly" | "once";
-export const MembershipPeriodValues: readonly MembershipPeriod[] = ["monthly", "quarterly", "yearly", "once"] as const;
+export type SepaMandateStatus = "active" | "revoked";
+export const SepaMandateStatusValues: readonly SepaMandateStatus[] = ["active", "revoked"] as const;
 
 export interface SepaMandate {
   "id": string;
@@ -524,9 +498,6 @@ export interface SepaMandate {
   "updated_at": string;
   "deleted_at": string | null;
 }
-
-export type SepaMandateStatus = "active" | "revoked";
-export const SepaMandateStatusValues: readonly SepaMandateStatus[] = ["active", "revoked"] as const;
 
 export interface Donation {
   "id": string;
@@ -544,6 +515,13 @@ export interface Donation {
   "deleted_at": string | null;
 }
 
+export interface MemberProfileFinance {
+  "invoices": Invoice[];
+  "member_fees": MemberFee[];
+  "sepa_mandates": SepaMandate[];
+  "donations": Donation[];
+}
+
 export interface MemberAssessment {
   "id": string;
   "club_id": string;
@@ -556,6 +534,9 @@ export interface MemberAssessment {
   "created_at": string;
   "updated_at": string;
 }
+
+export type GalleryKind = "photo" | "video";
+export const GalleryKindValues: readonly GalleryKind[] = ["photo", "video"] as const;
 
 export interface MemberPhoto {
   "tag_id": string;
@@ -570,8 +551,8 @@ export interface MemberPhoto {
   "tagged_at": string;
 }
 
-export type GalleryKind = "photo" | "video";
-export const GalleryKindValues: readonly GalleryKind[] = ["photo", "video"] as const;
+export type ConsentPurpose = "terms" | "privacy" | "photos_internal" | "photos_public" | "chat" | "newsletter";
+export const ConsentPurposeValues: readonly ConsentPurpose[] = ["terms", "privacy", "photos_internal", "photos_public", "chat", "newsletter"] as const;
 
 export interface EffectiveConsent {
   "id": string;
@@ -589,8 +570,27 @@ export interface EffectiveConsent {
   "state": "valid" | "revoked" | "expired_age_16";
 }
 
-export type ConsentPurpose = "terms" | "privacy" | "photos_internal" | "photos_public" | "chat" | "newsletter";
-export const ConsentPurposeValues: readonly ConsentPurpose[] = ["terms", "privacy", "photos_internal", "photos_public", "chat", "newsletter"] as const;
+export interface MemberProfile {
+  "member": ClubMember;
+  "contact_visible": boolean;
+  "admin_contact_visible": boolean;
+  "self_profile_visible": boolean;
+  "joined_on_visible": boolean;
+  "roles": MemberRoleRef[];
+  "departments": MemberDepartmentRef[];
+  "routines": Routine[] | null;
+  "competition"?: MemberProfileCompetition;
+  "achievements": Achievement[] | null;
+  "attendance": Attendance[] | null;
+  "checkins": Checkin[] | null;
+  "duty"?: MemberProfileDuty;
+  "rsvps": EventRsvp[] | null;
+  "equipment": EquipmentReservation[] | null;
+  "finance"?: MemberProfileFinance;
+  "assessments": MemberAssessment[] | null;
+  "photos": MemberPhoto[] | null;
+  "consents": EffectiveConsent[] | null;
+}
 
 export interface ChildCreated {
   "child": ClubMember;
@@ -612,6 +612,9 @@ export interface GuardianshipCreate {
   "relation"?: "parent" | "guardian" | "other";
 }
 
+export type RealConsentPurpose = "photos_internal" | "photos_public" | "chat" | "newsletter";
+export const RealConsentPurposeValues: readonly RealConsentPurpose[] = ["photos_internal", "photos_public", "chat", "newsletter"] as const;
+
 export interface ConsentDeclare {
   "member_id": string;
   "purpose": RealConsentPurpose;
@@ -619,8 +622,11 @@ export interface ConsentDeclare {
   "policy_version"?: string;
 }
 
-export type RealConsentPurpose = "photos_internal" | "photos_public" | "chat" | "newsletter";
-export const RealConsentPurposeValues: readonly RealConsentPurpose[] = ["photos_internal", "photos_public", "chat", "newsletter"] as const;
+export type WaitlistKind = "facility" | "equipment" | "team" | "event";
+export const WaitlistKindValues: readonly WaitlistKind[] = ["facility", "equipment", "team", "event"] as const;
+
+export type WaitlistStatus = "waiting" | "offered" | "fulfilled" | "cancelled";
+export const WaitlistStatusValues: readonly WaitlistStatus[] = ["waiting", "offered", "fulfilled", "cancelled"] as const;
 
 export interface Waitlist {
   "id": string;
@@ -633,12 +639,6 @@ export interface Waitlist {
   "created_at": string;
   "updated_at": string;
 }
-
-export type WaitlistKind = "facility" | "equipment" | "team" | "event";
-export const WaitlistKindValues: readonly WaitlistKind[] = ["facility", "equipment", "team", "event"] as const;
-
-export type WaitlistStatus = "waiting" | "offered" | "fulfilled" | "cancelled";
-export const WaitlistStatusValues: readonly WaitlistStatus[] = ["waiting", "offered", "fulfilled", "cancelled"] as const;
 
 export interface WaitlistCreate {
   "club_id": string;
@@ -677,14 +677,8 @@ export interface BudgetUpdate {
   "note"?: string | null;
 }
 
-export interface BudgetReport {
-  "club_id": string;
-  "year": number | null;
-  "rows": BudgetReportRow[];
-  "planned_total_cents": number | null;
-  "actual_total_cents": number | null;
-  "variance_total_cents": number | null;
-}
+export type LedgerCategoryKind = "income" | "expense";
+export const LedgerCategoryKindValues: readonly LedgerCategoryKind[] = ["income", "expense"] as const;
 
 export interface BudgetReportRow {
   "category_id": string;
@@ -695,14 +689,13 @@ export interface BudgetReportRow {
   "variance_cents": number | null;
 }
 
-export type LedgerCategoryKind = "income" | "expense";
-export const LedgerCategoryKindValues: readonly LedgerCategoryKind[] = ["income", "expense"] as const;
-
-export interface Me {
-  "profile_id": string;
-  "display_name": string | null;
-  "locale": string;
-  "memberships": MeMembership[];
+export interface BudgetReport {
+  "club_id": string;
+  "year": number | null;
+  "rows": BudgetReportRow[];
+  "planned_total_cents": number | null;
+  "actual_total_cents": number | null;
+  "variance_total_cents": number | null;
 }
 
 export interface MeMembership {
@@ -725,6 +718,13 @@ export interface MeMembership {
   "updated_at": string;
 }
 
+export interface Me {
+  "profile_id": string;
+  "display_name": string | null;
+  "locale": string;
+  "memberships": MeMembership[];
+}
+
 export interface MeUpdate {
   "first_name"?: string;
   "last_name"?: string;
@@ -738,14 +738,6 @@ export interface AccountDeleted {
   "ok": boolean;
 }
 
-export interface UserPreferences {
-  "profile_id": string;
-  "locale": string;
-  "theme": ThemePreference;
-  "notifications": NotificationPrefs;
-  "updated_at": string;
-}
-
 export type ThemePreference = "light" | "dark" | "auto";
 export const ThemePreferenceValues: readonly ThemePreference[] = ["light", "dark", "auto"] as const;
 
@@ -756,18 +748,25 @@ export interface NotificationPrefs {
   "chat"?: boolean;
 }
 
+export interface UserPreferences {
+  "profile_id": string;
+  "locale": string;
+  "theme": ThemePreference;
+  "notifications": NotificationPrefs;
+  "updated_at": string;
+}
+
 export interface UserPreferencesUpdate {
   "locale"?: string;
   "theme"?: ThemePreference;
   "notifications"?: NotificationPrefs;
 }
 
-export interface CapabilityResolution {
-  "club_id": string;
-  "role_keys": string[];
-  "is_platform_admin": boolean;
-  "capabilities": ResolvedCapability[];
-}
+export type CapabilityLevel = "none" | "read_own" | "read_team" | "read_all" | "edit" | "manage";
+export const CapabilityLevelValues: readonly CapabilityLevel[] = ["none", "read_own", "read_team", "read_all", "edit", "manage"] as const;
+
+export type CapabilityEnforcement = "enforced" | "partial" | "write_only" | "unenforced";
+export const CapabilityEnforcementValues: readonly CapabilityEnforcement[] = ["enforced", "partial", "write_only", "unenforced"] as const;
 
 export interface ResolvedCapability {
   "capability_key": string;
@@ -781,11 +780,12 @@ export interface ResolvedCapability {
   "enforcement": CapabilityEnforcement;
 }
 
-export type CapabilityLevel = "none" | "read_own" | "read_team" | "read_all" | "edit" | "manage";
-export const CapabilityLevelValues: readonly CapabilityLevel[] = ["none", "read_own", "read_team", "read_all", "edit", "manage"] as const;
-
-export type CapabilityEnforcement = "enforced" | "partial" | "write_only" | "unenforced";
-export const CapabilityEnforcementValues: readonly CapabilityEnforcement[] = ["enforced", "partial", "write_only", "unenforced"] as const;
+export interface CapabilityResolution {
+  "club_id": string;
+  "role_keys": string[];
+  "is_platform_admin": boolean;
+  "capabilities": ResolvedCapability[];
+}
 
 export interface Capability {
   "key": string;
@@ -883,6 +883,9 @@ export interface EffectiveModule {
   "visibility_source": string;
 }
 
+export type ModuleVisibilityScope = "role" | "department" | "member";
+export const ModuleVisibilityScopeValues: readonly ModuleVisibilityScope[] = ["role", "department", "member"] as const;
+
 export interface ModuleVisibilityRow {
   "module_key": string;
   "scope": ModuleVisibilityScope;
@@ -892,9 +895,6 @@ export interface ModuleVisibilityRow {
   "override": boolean | null;
   "effective": boolean;
 }
-
-export type ModuleVisibilityScope = "role" | "department" | "member";
-export const ModuleVisibilityScopeValues: readonly ModuleVisibilityScope[] = ["role", "department", "member"] as const;
 
 export interface ModuleVisibilitySet {
   "scope": ModuleVisibilityScope;
@@ -998,15 +998,6 @@ export interface PlatformStats {
   "open_invoices": number | null;
 }
 
-export interface PlatformSettings {
-  "smtp": PlatformSmtp;
-  "legal": PlatformLegal;
-  "content": PlatformContent;
-  "feature_flags": Record<string, unknown>;
-  "billing": PlatformBilling;
-  "updated_at": string;
-}
-
 export interface PlatformSmtp {
   "host": string;
   "port": number | null;
@@ -1037,12 +1028,13 @@ export interface PlatformBilling {
   "trial_days": number;
 }
 
-export interface PlatformSettingsPatch {
-  "smtp"?: PlatformSmtpPatch;
-  "legal"?: PlatformLegalPatch;
-  "content"?: PlatformContentPatch;
-  "feature_flags"?: Record<string, unknown>;
-  "billing"?: PlatformBillingPatch;
+export interface PlatformSettings {
+  "smtp": PlatformSmtp;
+  "legal": PlatformLegal;
+  "content": PlatformContent;
+  "feature_flags": Record<string, unknown>;
+  "billing": PlatformBilling;
+  "updated_at": string;
 }
 
 export interface PlatformSmtpPatch {
@@ -1075,6 +1067,14 @@ export interface PlatformBillingPatch {
   "trial_days"?: number;
 }
 
+export interface PlatformSettingsPatch {
+  "smtp"?: PlatformSmtpPatch;
+  "legal"?: PlatformLegalPatch;
+  "content"?: PlatformContentPatch;
+  "feature_flags"?: Record<string, unknown>;
+  "billing"?: PlatformBillingPatch;
+}
+
 export interface SmtpTestResponse {
   "ok": boolean;
   "mode": "sent" | "dry-run" | "error";
@@ -1102,24 +1102,18 @@ export interface PlatformEntitlementRow {
   "updated_at": string | null;
 }
 
-export interface PlatformEntitlementPatch {
-  "tier": PlatformTier;
-  "status": PlatformEntitlementStatus;
-  "valid_until"?: string | null;
-  "trial_days"?: number;
-  "reason"?: string;
-}
-
 export type PlatformTier = "basic" | "pro" | "premium";
 export const PlatformTierValues: readonly PlatformTier[] = ["basic", "pro", "premium"] as const;
 
 export type PlatformEntitlementStatus = "trial" | "active" | "past_due" | "canceled";
 export const PlatformEntitlementStatusValues: readonly PlatformEntitlementStatus[] = ["trial", "active", "past_due", "canceled"] as const;
 
-export interface PlatformPayments {
-  "events": PlatformPaymentEvent[];
-  "subscription_summary": PlatformSubscriptionSummary;
-  "page": PlatformPaymentsPage;
+export interface PlatformEntitlementPatch {
+  "tier": PlatformTier;
+  "status": PlatformEntitlementStatus;
+  "valid_until"?: string | null;
+  "trial_days"?: number;
+  "reason"?: string;
 }
 
 export interface PlatformPaymentEvent {
@@ -1145,6 +1139,12 @@ export interface PlatformPaymentsPage {
   "total": number | null;
   "limit": number | null;
   "offset": number | null;
+}
+
+export interface PlatformPayments {
+  "events": PlatformPaymentEvent[];
+  "subscription_summary": PlatformSubscriptionSummary;
+  "page": PlatformPaymentsPage;
 }
 
 export interface PlatformProduct {
@@ -1187,14 +1187,6 @@ export interface PlatformRoutineRow {
   "updated_at": string;
 }
 
-export interface PlatformSystem {
-  "app_version": string;
-  "auth_mode": "dev" | "selfhosted" | "prod";
-  "db": PlatformSystemDb;
-  "migrations": PlatformSystemMigrations;
-  "health": PlatformSystemHealth;
-}
-
 export interface PlatformSystemDb {
   "clubs": number | null;
   "users": number | null;
@@ -1216,6 +1208,20 @@ export interface PlatformSystemHealth {
   "db_time": string;
 }
 
+export interface PlatformSystem {
+  "app_version": string;
+  "auth_mode": "dev" | "selfhosted" | "prod";
+  "db": PlatformSystemDb;
+  "migrations": PlatformSystemMigrations;
+  "health": PlatformSystemHealth;
+}
+
+export type EventType = "training" | "competition" | "other";
+export const EventTypeValues: readonly EventType[] = ["training", "competition", "other"] as const;
+
+export type EventAudience = "teams" | "club";
+export const EventAudienceValues: readonly EventAudience[] = ["teams", "club"] as const;
+
 export interface Event {
   "id": string;
   "club_id": string;
@@ -1232,12 +1238,6 @@ export interface Event {
   "created_at": string;
   "updated_at": string;
 }
-
-export type EventType = "training" | "competition" | "other";
-export const EventTypeValues: readonly EventType[] = ["training", "competition", "other"] as const;
-
-export type EventAudience = "teams" | "club";
-export const EventAudienceValues: readonly EventAudience[] = ["teams", "club"] as const;
 
 export interface EventCreate {
   "club_id": string;
@@ -1274,6 +1274,24 @@ export interface AttendanceUpsert {
   "checked_in_at"?: string;
 }
 
+export type EventRideStatus = "offen" | "voll" | "abgesagt";
+export const EventRideStatusValues: readonly EventRideStatus[] = ["offen", "voll", "abgesagt"] as const;
+
+export type EventRideRiderStatus = "zugesagt" | "abgesagt";
+export const EventRideRiderStatusValues: readonly EventRideRiderStatus[] = ["zugesagt", "abgesagt"] as const;
+
+export interface EventRideRider {
+  "id": string;
+  "ride_id": string;
+  "member_id": string;
+  "member_first_name": string;
+  "member_last_name": string;
+  "angemeldet_von_profile_id": string | null;
+  "status": EventRideRiderStatus;
+  "created_at": string;
+  "updated_at": string;
+}
+
 export interface EventRide {
   "id": string;
   "club_id": string;
@@ -1293,24 +1311,6 @@ export interface EventRide {
   "created_at": string;
   "updated_at": string;
 }
-
-export type EventRideStatus = "offen" | "voll" | "abgesagt";
-export const EventRideStatusValues: readonly EventRideStatus[] = ["offen", "voll", "abgesagt"] as const;
-
-export interface EventRideRider {
-  "id": string;
-  "ride_id": string;
-  "member_id": string;
-  "member_first_name": string;
-  "member_last_name": string;
-  "angemeldet_von_profile_id": string | null;
-  "status": EventRideRiderStatus;
-  "created_at": string;
-  "updated_at": string;
-}
-
-export type EventRideRiderStatus = "zugesagt" | "abgesagt";
-export const EventRideRiderStatusValues: readonly EventRideRiderStatus[] = ["zugesagt", "abgesagt"] as const;
 
 export interface EventRideCreate {
   "driver_member_id"?: string;
@@ -1390,6 +1390,9 @@ export interface RoutineShareRevoked {
   "revoked": boolean;
 }
 
+export type CompetitionStatus = "upcoming" | "running" | "done" | "cancelled";
+export const CompetitionStatusValues: readonly CompetitionStatus[] = ["upcoming", "running", "done", "cancelled"] as const;
+
 export interface Competition {
   "id": string;
   "club_id": string;
@@ -1403,9 +1406,6 @@ export interface Competition {
   "created_at": string;
   "updated_at": string;
 }
-
-export type CompetitionStatus = "upcoming" | "running" | "done" | "cancelled";
-export const CompetitionStatusValues: readonly CompetitionStatus[] = ["upcoming", "running", "done", "cancelled"] as const;
 
 export interface CompetitionCreate {
   "club_id": string;
@@ -1426,12 +1426,6 @@ export interface CompetitionUpdate {
   "status"?: CompetitionStatus;
 }
 
-export interface CompetitionStandings {
-  "competition_id": string;
-  "name": string;
-  "rows": CompetitionStandingRow[];
-}
-
 export interface CompetitionStandingRow {
   "category": string;
   "rank": number | null;
@@ -1446,6 +1440,12 @@ export interface CompetitionStandingRow {
   "total_score": number | null;
   "placement": number | null;
   "delta": number | null;
+}
+
+export interface CompetitionStandings {
+  "competition_id": string;
+  "name": string;
+  "rows": CompetitionStandingRow[];
 }
 
 export interface PublicRoutine {
@@ -1607,6 +1607,15 @@ export interface MemberCoachNoteUpdate {
   "body": string;
 }
 
+export type SupportTicketStatus = "open" | "in_progress" | "waiting_on_club" | "closed";
+export const SupportTicketStatusValues: readonly SupportTicketStatus[] = ["open", "in_progress", "waiting_on_club", "closed"] as const;
+
+export type SupportTicketPriority = "low" | "normal" | "high" | "urgent";
+export const SupportTicketPriorityValues: readonly SupportTicketPriority[] = ["low", "normal", "high", "urgent"] as const;
+
+export type SupportActor = "club" | "platform";
+export const SupportActorValues: readonly SupportActor[] = ["club", "platform"] as const;
+
 export interface SupportTicket {
   "id": string;
   "club_id": string;
@@ -1624,14 +1633,16 @@ export interface SupportTicket {
   "updated_at": string;
 }
 
-export type SupportTicketStatus = "open" | "in_progress" | "waiting_on_club" | "closed";
-export const SupportTicketStatusValues: readonly SupportTicketStatus[] = ["open", "in_progress", "waiting_on_club", "closed"] as const;
-
-export type SupportTicketPriority = "low" | "normal" | "high" | "urgent";
-export const SupportTicketPriorityValues: readonly SupportTicketPriority[] = ["low", "normal", "high", "urgent"] as const;
-
-export type SupportActor = "club" | "platform";
-export const SupportActorValues: readonly SupportActor[] = ["club", "platform"] as const;
+export interface SupportMessage {
+  "id": string;
+  "ticket_id": string;
+  "club_id": string;
+  "author_profile_id": string;
+  "author_name": string | null;
+  "author_kind": SupportActor;
+  "body": string;
+  "created_at": string;
+}
 
 export interface SupportTicketDetail {
   "id": string;
@@ -1651,17 +1662,6 @@ export interface SupportTicketDetail {
   "messages": SupportMessage[];
 }
 
-export interface SupportMessage {
-  "id": string;
-  "ticket_id": string;
-  "club_id": string;
-  "author_profile_id": string;
-  "author_name": string | null;
-  "author_kind": SupportActor;
-  "body": string;
-  "created_at": string;
-}
-
 export interface SupportTicketCreate {
   "club_id": string;
   "subject": string;
@@ -1677,6 +1677,9 @@ export interface SupportTicketUpdate {
   "priority"?: SupportTicketPriority;
 }
 
+export type ExerciseCategory = "warmup" | "stretching" | "strength" | "jump" | "spin" | "steps" | "combination";
+export const ExerciseCategoryValues: readonly ExerciseCategory[] = ["warmup", "stretching", "strength", "jump", "spin", "steps", "combination"] as const;
+
 export interface Exercise {
   "id": string;
   "club_id": string;
@@ -1691,9 +1694,6 @@ export interface Exercise {
   "created_at": string;
   "updated_at": string;
 }
-
-export type ExerciseCategory = "warmup" | "stretching" | "strength" | "jump" | "spin" | "steps" | "combination";
-export const ExerciseCategoryValues: readonly ExerciseCategory[] = ["warmup", "stretching", "strength", "jump", "spin", "steps", "combination"] as const;
 
 export interface ExerciseCreate {
   "club_id": string;
@@ -1716,6 +1716,9 @@ export interface ExerciseUpdate {
   "duration_seconds"?: number | null;
 }
 
+export type FacilityKind = "hall" | "room" | "outdoor" | "other";
+export const FacilityKindValues: readonly FacilityKind[] = ["hall", "room", "outdoor", "other"] as const;
+
 export interface Facility {
   "id": string;
   "club_id": string;
@@ -1727,9 +1730,6 @@ export interface Facility {
   "created_at": string;
   "updated_at": string;
 }
-
-export type FacilityKind = "hall" | "room" | "outdoor" | "other";
-export const FacilityKindValues: readonly FacilityKind[] = ["hall", "room", "outdoor", "other"] as const;
 
 export interface FacilityCreate {
   "club_id": string;
@@ -1748,6 +1748,9 @@ export interface FacilityUpdate {
   "notes"?: string | null;
 }
 
+export type BookingStatus = "confirmed" | "pending" | "cancelled";
+export const BookingStatusValues: readonly BookingStatus[] = ["confirmed", "pending", "cancelled"] as const;
+
 export interface FacilityBooking {
   "id": string;
   "facility_id": string;
@@ -1761,9 +1764,6 @@ export interface FacilityBooking {
   "created_at": string;
   "updated_at": string;
 }
-
-export type BookingStatus = "confirmed" | "pending" | "cancelled";
-export const BookingStatusValues: readonly BookingStatus[] = ["confirmed", "pending", "cancelled"] as const;
 
 export interface FacilityBookingCreate {
   "club_id": string;
@@ -1784,6 +1784,9 @@ export interface FacilityBookingUpdate {
   "status"?: BookingStatus;
 }
 
+export type EquipmentCondition = "good" | "fair" | "defect";
+export const EquipmentConditionValues: readonly EquipmentCondition[] = ["good", "fair", "defect"] as const;
+
 export interface Equipment {
   "id": string;
   "club_id": string;
@@ -1796,9 +1799,6 @@ export interface Equipment {
   "created_at": string;
   "updated_at": string;
 }
-
-export type EquipmentCondition = "good" | "fair" | "defect";
-export const EquipmentConditionValues: readonly EquipmentCondition[] = ["good", "fair", "defect"] as const;
 
 export interface EquipmentCreate {
   "club_id": string;
@@ -1856,6 +1856,8 @@ export interface AchievementUpdate {
   "note"?: string | null;
 }
 
+export type Weekday = number;
+
 export interface TrainingSlot {
   "id": string;
   "club_id": string;
@@ -1870,8 +1872,6 @@ export interface TrainingSlot {
   "created_at": string;
   "updated_at": string;
 }
-
-export type Weekday = number;
 
 export interface TrainingSlotCreate {
   "club_id": string;
@@ -1945,6 +1945,9 @@ export interface DutyEntryUpdate {
   "approved"?: boolean;
 }
 
+export type ChatChannelType = "team" | "direct" | "broadcast";
+export const ChatChannelTypeValues: readonly ChatChannelType[] = ["team", "direct", "broadcast"] as const;
+
 export interface ChatChannel {
   "channel_type": ChatChannelType;
   "team_id": string | null;
@@ -1957,9 +1960,6 @@ export interface ChatChannel {
   "last_sender_member_id": string | null;
   "last_message_at": string | null;
 }
-
-export type ChatChannelType = "team" | "direct" | "broadcast";
-export const ChatChannelTypeValues: readonly ChatChannelType[] = ["team", "direct", "broadcast"] as const;
 
 export interface ChatMessage {
   "id": string;
@@ -1982,6 +1982,9 @@ export interface ChatMessageCreate {
   "image_url"?: string;
 }
 
+export type ChatReportStatus = "open" | "in_review" | "resolved" | "dismissed";
+export const ChatReportStatusValues: readonly ChatReportStatus[] = ["open", "in_review", "resolved", "dismissed"] as const;
+
 export interface ChatReport {
   "id": string;
   "club_id": string;
@@ -1996,9 +1999,6 @@ export interface ChatReport {
   "handled_at": string | null;
   "created_at": string;
 }
-
-export type ChatReportStatus = "open" | "in_review" | "resolved" | "dismissed";
-export const ChatReportStatusValues: readonly ChatReportStatus[] = ["open", "in_review", "resolved", "dismissed"] as const;
 
 export interface ChatReportCreate {
   "club_id": string;
@@ -2118,20 +2118,6 @@ export interface DocumentCreate {
   "category"?: string;
 }
 
-export interface ReportSummary {
-  "club_id": string;
-  "members_total": number | null;
-  "members_active": number | null;
-  "members_by_role": ReportRoleCount[];
-  "members_by_team": ReportTeamCount[];
-  "attendance_rate": number | null;
-  "open_invoices_total_cents": number | null;
-  "open_invoices_count": number | null;
-  "medals": ReportMedalCounts;
-  "upcoming_events_count": number | null;
-  "upcoming_events": ReportUpcomingEvent[];
-}
-
 export interface ReportRoleCount {
   "role": ClubRole;
   "count": number | null;
@@ -2156,19 +2142,18 @@ export interface ReportUpcomingEvent {
   "starts_at": string;
 }
 
-export interface AnnualReport {
+export interface ReportSummary {
   "club_id": string;
-  "year": number | null;
-  "income_cents": number | null;
-  "expense_cents": number | null;
-  "net_cents": number | null;
-  "by_category": AnnualCategoryRow[];
-  "prev_year": AnnualYearTotals;
-  "net_delta_cents": number | null;
-  "donations_total_cents": number | null;
-  "donations_count": number | null;
-  "open_items_count": number | null;
-  "open_items_total_cents": number | null;
+  "members_total": number | null;
+  "members_active": number | null;
+  "members_by_role": ReportRoleCount[];
+  "members_by_team": ReportTeamCount[];
+  "attendance_rate": number | null;
+  "open_invoices_total_cents": number | null;
+  "open_invoices_count": number | null;
+  "medals": ReportMedalCounts;
+  "upcoming_events_count": number | null;
+  "upcoming_events": ReportUpcomingEvent[];
 }
 
 export interface AnnualCategoryRow {
@@ -2185,6 +2170,24 @@ export interface AnnualYearTotals {
   "net_cents": number | null;
 }
 
+export interface AnnualReport {
+  "club_id": string;
+  "year": number | null;
+  "income_cents": number | null;
+  "expense_cents": number | null;
+  "net_cents": number | null;
+  "by_category": AnnualCategoryRow[];
+  "prev_year": AnnualYearTotals;
+  "net_delta_cents": number | null;
+  "donations_total_cents": number | null;
+  "donations_count": number | null;
+  "open_items_count": number | null;
+  "open_items_total_cents": number | null;
+}
+
+export type AnniversaryKind = "membership" | "birthday";
+export const AnniversaryKindValues: readonly AnniversaryKind[] = ["membership", "birthday"] as const;
+
 export interface Anniversary {
   "member_id": string;
   "member_name": string;
@@ -2193,9 +2196,6 @@ export interface Anniversary {
   "years": number | null;
   "days_until": number;
 }
-
-export type AnniversaryKind = "membership" | "birthday";
-export const AnniversaryKindValues: readonly AnniversaryKind[] = ["membership", "birthday"] as const;
 
 export interface Department {
   "id": string;
@@ -2228,6 +2228,12 @@ export interface DepartmentMembersSet {
   "member_ids"?: string[];
 }
 
+export type LockerStatus = "free" | "assigned" | "broken";
+export const LockerStatusValues: readonly LockerStatus[] = ["free", "assigned", "broken"] as const;
+
+export type LockerSize = "klein" | "mittel" | "gross";
+export const LockerSizeValues: readonly LockerSize[] = ["klein", "mittel", "gross"] as const;
+
 export interface Locker {
   "id": string;
   "club_id": string;
@@ -2242,12 +2248,6 @@ export interface Locker {
   "created_at": string;
   "updated_at": string;
 }
-
-export type LockerStatus = "free" | "assigned" | "broken";
-export const LockerStatusValues: readonly LockerStatus[] = ["free", "assigned", "broken"] as const;
-
-export type LockerSize = "klein" | "mittel" | "gross";
-export const LockerSizeValues: readonly LockerSize[] = ["klein", "mittel", "gross"] as const;
 
 export interface LockerCreate {
   "club_id": string;
@@ -2274,6 +2274,9 @@ export interface LockerAssign {
   "member_id": string;
 }
 
+export type LockerRentalStatus = "aktiv" | "beendet" | "gekuendigt";
+export const LockerRentalStatusValues: readonly LockerRentalStatus[] = ["aktiv", "beendet", "gekuendigt"] as const;
+
 export interface LockerRental {
   "id": string;
   "club_id": string;
@@ -2287,9 +2290,6 @@ export interface LockerRental {
   "created_at": string;
   "updated_at": string;
 }
-
-export type LockerRentalStatus = "aktiv" | "beendet" | "gekuendigt";
-export const LockerRentalStatusValues: readonly LockerRentalStatus[] = ["aktiv", "beendet", "gekuendigt"] as const;
 
 export interface LockerRentalCreate {
   "club_id": string;
@@ -2396,6 +2396,9 @@ export interface InvoiceSettingsUpdate {
   "default_vat_rate"?: number;
 }
 
+export type CounterpartyKind = "person" | "org";
+export const CounterpartyKindValues: readonly CounterpartyKind[] = ["person", "org"] as const;
+
 export interface LedgerEntry {
   "id": string;
   "club_id": string;
@@ -2414,9 +2417,6 @@ export interface LedgerEntry {
   "reverses_entry_id": string | null;
   "created_at": string;
 }
-
-export type CounterpartyKind = "person" | "org";
-export const CounterpartyKindValues: readonly CounterpartyKind[] = ["person", "org"] as const;
 
 export interface LedgerEntryCreate {
   "club_id": string;
@@ -2452,6 +2452,9 @@ export interface LedgerReverse {
   "description"?: string;
 }
 
+export type BankTransactionStatus = "unmatched" | "matched" | "ignored";
+export const BankTransactionStatusValues: readonly BankTransactionStatus[] = ["unmatched", "matched", "ignored"] as const;
+
 export interface BankTransaction {
   "id": string;
   "club_id": string;
@@ -2468,11 +2471,15 @@ export interface BankTransaction {
   "deleted_at": string | null;
 }
 
-export type BankTransactionStatus = "unmatched" | "matched" | "ignored";
-export const BankTransactionStatusValues: readonly BankTransactionStatus[] = ["unmatched", "matched", "ignored"] as const;
-
 export interface BankTransactionCreate {
   "club_id": string;
+  "booked_on": string;
+  "amount_cents": number;
+  "purpose"?: string;
+  "counterparty"?: string;
+}
+
+export interface BankTransactionImportRow {
   "booked_on": string;
   "amount_cents": number;
   "purpose"?: string;
@@ -2482,13 +2489,6 @@ export interface BankTransactionCreate {
 export interface BankTransactionImport {
   "club_id": string;
   "rows": BankTransactionImportRow[];
-}
-
-export interface BankTransactionImportRow {
-  "booked_on": string;
-  "amount_cents": number;
-  "purpose"?: string;
-  "counterparty"?: string;
 }
 
 export interface BankTransactionMatch {
@@ -2564,17 +2564,17 @@ export interface MembershipCategoryUpdate {
   "sort_order"?: number;
 }
 
-export interface MemberFeeSummary {
-  "club_id": string;
-  "by_period": MemberFeeSummaryBucket[];
-  "total_annual_cents": number | null;
-}
-
 export interface MemberFeeSummaryBucket {
   "period": MembershipPeriod;
   "count": number | null;
   "amount_cents": number | null;
   "annual_cents": number | null;
+}
+
+export interface MemberFeeSummary {
+  "club_id": string;
+  "by_period": MemberFeeSummaryBucket[];
+  "total_annual_cents": number | null;
 }
 
 export interface MemberFeeCreate {
@@ -2593,6 +2593,9 @@ export interface MemberFeeUpdate {
   "valid_until"?: string | null;
 }
 
+export type FamilyDiscountKind = "percent" | "fixed";
+export const FamilyDiscountKindValues: readonly FamilyDiscountKind[] = ["percent", "fixed"] as const;
+
 export interface FamilyDiscount {
   "id": string;
   "club_id": string;
@@ -2605,9 +2608,6 @@ export interface FamilyDiscount {
   "updated_at": string;
   "deleted_at": string | null;
 }
-
-export type FamilyDiscountKind = "percent" | "fixed";
-export const FamilyDiscountKindValues: readonly FamilyDiscountKind[] = ["percent", "fixed"] as const;
 
 export interface FamilyDiscountCreate {
   "club_id": string;
@@ -2671,16 +2671,6 @@ export interface Product {
   "updated_at": string;
 }
 
-export interface DunningRunResult {
-  "club_id": string;
-  "dry_run": boolean;
-  "as_of": string;
-  "timeline_days": number[];
-  "actions": DunningAction[];
-  "applied": number;
-  "summary": { "auto": number; "pending_approval": number; "none": number };
-}
-
 export interface DunningAction {
   "invoice_id": string;
   "number": string;
@@ -2694,18 +2684,19 @@ export interface DunningAction {
   "action": "auto" | "pending_approval" | "none";
 }
 
+export interface DunningRunResult {
+  "club_id": string;
+  "dry_run": boolean;
+  "as_of": string;
+  "timeline_days": number[];
+  "actions": DunningAction[];
+  "applied": number;
+  "summary": { "auto": number; "pending_approval": number; "none": number };
+}
+
 export interface DunningRunRequest {
   "dry_run"?: boolean;
   "as_of"?: string;
-}
-
-export interface DunningApplyResult {
-  "club_id": string;
-  "to_stage": number;
-  "action": DunningLogAction;
-  "applied": number;
-  "skipped": DunningSkip[];
-  "log": DunningLogEntry[];
 }
 
 export type DunningLogAction = "reminder" | "dunning" | "handover";
@@ -2728,6 +2719,15 @@ export interface DunningLogEntry {
   "fee_cents": number | null;
   "interest_cents": number | null;
   "created_at": string;
+}
+
+export interface DunningApplyResult {
+  "club_id": string;
+  "to_stage": number;
+  "action": DunningLogAction;
+  "applied": number;
+  "skipped": DunningSkip[];
+  "log": DunningLogEntry[];
 }
 
 export interface DunningApplyRequest {

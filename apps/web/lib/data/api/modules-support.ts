@@ -1,6 +1,6 @@
 import { ApiError } from "@/lib/api/generated";
 import type { Problem } from "@/lib/api/generated/types";
-import { readSession } from "@/lib/auth/storage";
+import { rawApiFetch } from "./media-fetch";
 import type {
   Id,
   SupportActor,
@@ -56,10 +56,8 @@ async function request<T>(method: string, path: string, init?: { query?: Query; 
 
   const headers: Record<string, string> = { accept: "application/json" };
   if (init?.body !== undefined) headers["content-type"] = "application/json";
-  const token = readSession()?.token ?? null;
-  if (token) headers["authorization"] = `Bearer ${token}`;
 
-  const res = await fetch(url.toString(), {
+  const res = await rawApiFetch(url.toString(), {
     method,
     headers,
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,

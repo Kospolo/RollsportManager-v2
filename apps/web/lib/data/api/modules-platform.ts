@@ -1,6 +1,6 @@
 import { ApiError } from "@/lib/api/generated";
 import type { Problem } from "@/lib/api/generated/types";
-import { readSession } from "@/lib/auth/storage";
+import { rawApiFetch } from "./media-fetch";
 import type { PlatformRoutineModeration } from "@/lib/types";
 import { API_BASE_URL } from "../config";
 import type { PlatformConsoleRepository } from "../inputs-platform";
@@ -55,10 +55,8 @@ async function request<T>(path: string, query: Record<string, string | undefined
   }
 
   const headers: Record<string, string> = { accept: "application/json" };
-  const token = readSession()?.token ?? null;
-  if (token) headers["authorization"] = `Bearer ${token}`;
 
-  const res = await fetch(url.toString(), { method: "GET", headers });
+  const res = await rawApiFetch(url.toString(), { method: "GET", headers });
   if (!res.ok) {
     let problem: Problem | null = null;
     try {

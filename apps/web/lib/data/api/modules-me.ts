@@ -5,7 +5,7 @@ import { API_BASE_URL } from "../config";
 import type { MeRepository } from "../inputs-me";
 import { activeClubId, apiClient } from "./client";
 import { mapMyProfile, mapUserPreferences } from "./mappers";
-import { authHeaders, mediaError } from "./media-fetch";
+import { authHeaders, mediaError, rawApiFetch } from "./media-fetch";
 
 /**
  * Die eigene club_members-Zeile → Selbst-Profil-Sicht. Die vier profile_*-Felder
@@ -105,7 +105,7 @@ export const moduleApiRepositoryMe: MeRepository = {
   async removeMyPhoto() {
     // DELETE /me/photo ist NICHT im Contract → roher fetch mit Bearer. 404
     // (keine Mitgliedschaft) ist ein harmloses no-op im eingeloggten Zustand.
-    const res = await fetch(`${API_BASE_URL}/me/photo`, {
+    const res = await rawApiFetch(`${API_BASE_URL}/me/photo`, {
       method: "DELETE",
       headers: { ...authHeaders() },
     });

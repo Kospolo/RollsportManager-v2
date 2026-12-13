@@ -22,6 +22,7 @@ import { SignJWT } from 'jose';
 import { z } from '@hono/zod-openapi';
 import { getConfig } from '../config.js';
 import { problem } from '../middleware/error.js';
+import { setSessionCookie } from '../lib/session-cookie.js';
 import type { AuthEnv, ClubRole } from '../middleware/auth.js';
 
 /** The one seeded demo club (RSV Neckarsulm). */
@@ -260,6 +261,7 @@ export function createDevLoginRouter(): Hono<AuthEnv> {
     if (auth.audience !== '') jwt.setAudience(auth.audience);
     const token = await jwt.sign(new TextEncoder().encode(auth.jwtSecret));
 
+    setSessionCookie(c, token, TOKEN_TTL_SECONDS);
     return c.json({
       token_type: 'Bearer',
       access_token: token,

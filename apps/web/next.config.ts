@@ -34,15 +34,14 @@ const nextConfig: NextConfig = {
   // Standard `.next`). So kann eine parallele Verifikation (eigener Port) laufen,
   // ohne den `.next` eines bereits laufenden Dev-Servers zu überschreiben.
   ...(process.env.RSM_DIST_DIR ? { distDir: process.env.RSM_DIST_DIR } : {}),
-  // Sicherheits-Header für ALLE Builds. Wichtigster Punkt: Clickjacking-Schutz
-  // (frame-ancestors/X-Frame-Options) — die Auth liegt als localStorage-Bearer
-  // im selben Origin, ein eingebetteter Frame trüge die Session mit. Eine volle
-  // script-src-CSP fehlt bewusst noch (die Inline-Boot-Scripts von Theme/Brand
-  // bräuchten gepflegte Hashes) — Follow-up.
+  // Sicherheits-Header für ALLE Builds. Die vollstaendige Content-Security-Policy
+  // (inkl. strikter script-src mit Nonce und frame-ancestors 'none') wird pro
+  // Request in proxy.ts gesetzt — sie braucht einen frischen Nonce, den ein
+  // statischer headers()-Eintrag nicht liefern kann. Hier bleiben nur die
+  // statischen, nonce-unabhaengigen Header.
   async headers() {
     const security = [
       { key: "X-Frame-Options", value: "DENY" },
-      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {

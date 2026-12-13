@@ -1,6 +1,6 @@
 import type { Competition, FinanceExport, Id, RoutineShare } from "@/lib/types";
 import { ApiError } from "@/lib/api/generated";
-import { readSession } from "@/lib/auth/storage";
+import { rawApiFetch } from "./media-fetch";
 import { API_BASE_URL } from "../config";
 import type {
   CreateCompetitionInput,
@@ -21,7 +21,7 @@ import { mapPublicRoutine, mapRoutineShare, mapStandings } from "./mappers-wettk
  *
  * EXPORT: /competitions/{id}/federation-export ist KEINE typisierte Route
  * (plain Hono, CSV-Datei), daher NICHT über den generierten Client, sondern per
- * Bearer-fetch als echter Datei-Download (wie die Finanz-Exporte).
+ * rawApiFetch (httpOnly-Cookie) als echter Datei-Download (wie die Finanz-Exporte).
  *
  * ÖFFENTLICH: getPublicRoutine nutzt den publicApiClient OHNE Auth-Header
  * (auth:false + kein getAccessToken); listRoutineShares hat serverseitig keinen
@@ -29,12 +29,10 @@ import { mapPublicRoutine, mapRoutineShare, mapStandings } from "./mappers-wettk
  * bedient.
  */
 
-/** Verbandsmeldung-CSV via Bearer-fetch holen (nicht-typisiert, Datei-Download). */
+/** Verbandsmeldung-CSV holen (nicht-typisiert, Datei-Download, Cookie-Auth). */
 async function fetchFederationExport(competitionId: Id): Promise<FinanceExport> {
-  const token = readSession()?.token ?? null;
-  const res = await fetch(
+  const res = await rawApiFetch(
     `${API_BASE_URL}/competitions/${encodeURIComponent(competitionId)}/federation-export`,
-    { headers: token ? { Authorization: `Bearer ${token}` } : {} },
   );
   if (!res.ok) throw new ApiError(res.status, null, `federation_export_failed_${res.status}`);
   return {

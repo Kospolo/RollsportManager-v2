@@ -236,8 +236,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -247,8 +246,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -323,8 +321,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -337,8 +334,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -438,41 +434,39 @@
               "wald",
               "terra",
               "pflaume",
-              "ozean",
-              null
+              "ozean"
             ]
           }
         }
       },
-      "ClubRegistrationResult": {
-        "type": "object",
-        "properties": {
-          "club": {
-            "$ref": "#/components/schemas/Club"
-          },
-          "member": {
-            "$ref": "#/components/schemas/ClubMember"
-          },
-          "join_code": {
-            "type": "string"
-          },
-          "trial_ends_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "club",
+      "ClubRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "admin",
+          "moderator",
+          "treasurer",
+          "coach",
           "member",
-          "join_code",
-          "trial_ends_at"
+          "guest_coach"
+        ]
+      },
+      "MemberStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "rejected",
+          "active",
+          "inactive",
+          "left"
+        ]
+      },
+      "ProfileVisibility": {
+        "type": "string",
+        "nullable": true,
+        "enum": [
+          "public",
+          "internal"
         ]
       },
       "ClubMember": {
@@ -529,8 +523,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -569,8 +562,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -580,8 +572,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -609,35 +600,34 @@
           "updated_at"
         ]
       },
-      "ClubRole": {
-        "type": "string",
-        "enum": [
-          "owner",
-          "admin",
-          "moderator",
-          "treasurer",
-          "coach",
+      "ClubRegistrationResult": {
+        "type": "object",
+        "properties": {
+          "club": {
+            "$ref": "#/components/schemas/Club"
+          },
+          "member": {
+            "$ref": "#/components/schemas/ClubMember"
+          },
+          "join_code": {
+            "type": "string"
+          },
+          "trial_ends_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "club",
           "member",
-          "guest_coach"
-        ]
-      },
-      "MemberStatus": {
-        "type": "string",
-        "enum": [
-          "pending",
-          "rejected",
-          "active",
-          "inactive",
-          "left"
-        ]
-      },
-      "ProfileVisibility": {
-        "type": "string",
-        "nullable": true,
-        "enum": [
-          "public",
-          "internal",
-          null
+          "join_code",
+          "trial_ends_at"
         ]
       },
       "ClubRegistration": {
@@ -806,13 +796,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^[^\\u0000-\\u001F\\u007F]+$/u"
+            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
           },
           "last_name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^[^\\u0000-\\u001F\\u007F]+$/u"
+            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
           },
           "accept_terms": {
             "type": "boolean",
@@ -851,8 +841,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -865,8 +854,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -910,8 +898,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -920,6 +907,18 @@
           "club_id",
           "join_code_revoked_at"
         ]
+      },
+      "AssignableClubRole": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "moderator",
+          "treasurer",
+          "coach",
+          "member",
+          "guest_coach"
+        ],
+        "default": "member"
       },
       "ClubMemberCreate": {
         "type": "object",
@@ -956,18 +955,6 @@
           "first_name",
           "last_name"
         ]
-      },
-      "AssignableClubRole": {
-        "type": "string",
-        "enum": [
-          "admin",
-          "moderator",
-          "treasurer",
-          "coach",
-          "member",
-          "guest_coach"
-        ],
-        "default": "member"
       },
       "InviteQueued": {
         "type": "object",
@@ -1030,8 +1017,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -1187,13 +1173,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^[^\\u0000-\\u001F\\u007F]+$/u"
+            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
           },
           "last_name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^[^\\u0000-\\u001F\\u007F]+$/u"
+            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
           },
           "accept_terms": {
             "type": "boolean",
@@ -1213,6 +1199,1490 @@
           "last_name",
           "accept_terms",
           "accept_privacy"
+        ]
+      },
+      "MemberRoleRef": {
+        "type": "object",
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name_de": {
+            "type": "string"
+          },
+          "name_en": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role_id",
+          "key",
+          "name_de",
+          "name_en"
+        ]
+      },
+      "MemberDepartmentRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_lead": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "is_lead"
+        ]
+      },
+      "RoutineStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "ready",
+          "competition",
+          "archived"
+        ]
+      },
+      "Routine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "team_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RoutineStatus"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true
+          },
+          "music_title": {
+            "type": "string",
+            "nullable": true
+          },
+          "music_artist": {
+            "type": "string",
+            "nullable": true
+          },
+          "music_bpm": {
+            "type": "integer",
+            "nullable": true
+          },
+          "music_duration_ms": {
+            "type": "integer",
+            "nullable": true
+          },
+          "audio_asset_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "image_asset_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "audio_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "image_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "skater_member_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "waveform_peaks": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "number"
+            }
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "team_id",
+          "title",
+          "status",
+          "category",
+          "music_title",
+          "music_artist",
+          "music_bpm",
+          "music_duration_ms",
+          "audio_asset_id",
+          "image_asset_id",
+          "audio_url",
+          "image_url",
+          "skater_member_ids",
+          "waveform_peaks",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "CompetitionEntryStatus": {
+        "type": "string",
+        "enum": [
+          "registered",
+          "confirmed",
+          "withdrawn"
+        ]
+      },
+      "CompetitionEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "routine_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CompetitionEntryStatus"
+          }
+        },
+        "required": [
+          "id",
+          "member_id",
+          "routine_id",
+          "status"
+        ]
+      },
+      "RoutineScore": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "routine_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "competition_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "scored_on": {
+            "type": "string"
+          },
+          "scoring_system": {
+            "type": "string"
+          },
+          "technical_score": {
+            "type": "number",
+            "nullable": true
+          },
+          "components_score": {
+            "type": "number",
+            "nullable": true
+          },
+          "total_score": {
+            "type": "number",
+            "nullable": true
+          },
+          "placement": {
+            "type": "integer",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "routine_id",
+          "competition_id",
+          "scored_on",
+          "scoring_system",
+          "technical_score",
+          "components_score",
+          "total_score",
+          "placement",
+          "note"
+        ]
+      },
+      "MemberProfileCompetition": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompetitionEntry"
+            }
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutineScore"
+            }
+          }
+        },
+        "required": [
+          "entries",
+          "scores"
+        ]
+      },
+      "Medal": {
+        "type": "string",
+        "nullable": true,
+        "enum": [
+          "gold",
+          "silver",
+          "bronze"
+        ]
+      },
+      "Achievement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "competition_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "placement": {
+            "type": "integer",
+            "nullable": true
+          },
+          "medal": {
+            "$ref": "#/components/schemas/Medal"
+          },
+          "achieved_on": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "title",
+          "competition_name",
+          "placement",
+          "medal",
+          "achieved_on",
+          "note",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "AttendanceStatus": {
+        "type": "string",
+        "enum": [
+          "present",
+          "late",
+          "excused",
+          "absent"
+        ]
+      },
+      "Attendance": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AttendanceStatus"
+          },
+          "checked_in_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "event_id",
+          "member_id",
+          "status",
+          "checked_in_at"
+        ]
+      },
+      "CheckinMethod": {
+        "type": "string",
+        "enum": [
+          "qr",
+          "manual"
+        ]
+      },
+      "Checkin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "method": {
+            "$ref": "#/components/schemas/CheckinMethod"
+          },
+          "checked_in_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "event_id",
+          "method",
+          "checked_in_at",
+          "created_at"
+        ]
+      },
+      "DutyRequirement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "team_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "season_label": {
+            "type": "string"
+          },
+          "required_hours": {
+            "type": "number",
+            "nullable": true
+          },
+          "period_start": {
+            "type": "string"
+          },
+          "period_end": {
+            "type": "string"
+          },
+          "cost_per_hour_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "team_id",
+          "member_id",
+          "season_label",
+          "required_hours",
+          "period_start",
+          "period_end",
+          "cost_per_hour_cents",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "DutyKind": {
+        "type": "string",
+        "enum": [
+          "training",
+          "helper",
+          "competition",
+          "other"
+        ]
+      },
+      "DutyEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hours": {
+            "type": "number",
+            "nullable": true
+          },
+          "activity_date": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DutyKind"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "hours",
+          "activity_date",
+          "kind",
+          "note",
+          "approved",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "MemberProfileDuty": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DutyRequirement"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DutyEntry"
+            }
+          }
+        },
+        "required": [
+          "requirements",
+          "entries"
+        ]
+      },
+      "RsvpStatus": {
+        "type": "string",
+        "enum": [
+          "going",
+          "declined",
+          "maybe",
+          "sick"
+        ]
+      },
+      "EventRsvp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RsvpStatus"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "responded_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "event_id",
+          "member_id",
+          "status",
+          "comment",
+          "responded_at"
+        ]
+      },
+      "ReservationStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "returned",
+          "cancelled"
+        ]
+      },
+      "EquipmentReservation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "equipment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reserved_by_member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "nullable": true
+          },
+          "from_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "to_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReservationStatus"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "equipment_id",
+          "club_id",
+          "reserved_by_member_id",
+          "quantity",
+          "from_at",
+          "to_at",
+          "status",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "open",
+          "partially_paid",
+          "paid",
+          "cancelled"
+        ]
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "dunning_level": {
+            "type": "integer"
+          },
+          "dunning_fee_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "dunning_interest_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "total_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "vat_total_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "paid_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "open_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "issued_on": {
+            "type": "string",
+            "nullable": true
+          },
+          "due_on": {
+            "type": "string",
+            "nullable": true
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          },
+          "paid_via": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "number",
+          "title",
+          "amount_cents",
+          "currency",
+          "status",
+          "dunning_level",
+          "dunning_fee_cents",
+          "dunning_interest_cents",
+          "total_cents",
+          "vat_total_cents",
+          "paid_cents",
+          "open_cents",
+          "issued_on",
+          "due_on",
+          "paid_at",
+          "paid_via",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "MembershipPeriod": {
+        "type": "string",
+        "nullable": true,
+        "enum": [
+          "monthly",
+          "quarterly",
+          "yearly",
+          "once"
+        ]
+      },
+      "MemberFee": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "custom_amount_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "valid_from": {
+            "type": "string"
+          },
+          "valid_until": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          },
+          "category_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "category_amount_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "category_period": {
+            "$ref": "#/components/schemas/MembershipPeriod"
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "category_id",
+          "custom_amount_cents",
+          "valid_from",
+          "valid_until",
+          "created_at",
+          "updated_at",
+          "deleted_at"
+        ]
+      },
+      "SepaMandateStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "revoked"
+        ]
+      },
+      "SepaMandate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mandate_reference": {
+            "type": "string"
+          },
+          "iban_last4": {
+            "type": "string",
+            "nullable": true
+          },
+          "account_holder": {
+            "type": "string"
+          },
+          "signed_on": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/SepaMandateStatus"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "mandate_reference",
+          "iban_last4",
+          "account_holder",
+          "signed_on",
+          "status",
+          "created_at",
+          "updated_at",
+          "deleted_at"
+        ]
+      },
+      "Donation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "donor_name": {
+            "type": "string"
+          },
+          "donor_address": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "donation_date": {
+            "type": "string"
+          },
+          "receipt_number": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "nullable": true
+          },
+          "issued_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "donor_name",
+          "donor_address",
+          "amount_cents",
+          "donation_date",
+          "receipt_number",
+          "purpose",
+          "issued_at",
+          "created_at",
+          "updated_at",
+          "deleted_at"
+        ]
+      },
+      "MemberProfileFinance": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            }
+          },
+          "member_fees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberFee"
+            }
+          },
+          "sepa_mandates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SepaMandate"
+            }
+          },
+          "donations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Donation"
+            }
+          }
+        },
+        "required": [
+          "invoices",
+          "member_fees",
+          "sepa_mandates",
+          "donations"
+        ]
+      },
+      "MemberAssessment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author_member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string"
+          },
+          "rating_technik": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "rating_ausdruck": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5
+          },
+          "assessed_on": {
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "author_member_id",
+          "body",
+          "rating_technik",
+          "rating_ausdruck",
+          "assessed_on",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "GalleryKind": {
+        "type": "string",
+        "enum": [
+          "photo",
+          "video"
+        ]
+      },
+      "MemberPhoto": {
+        "type": "object",
+        "properties": {
+          "tag_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gallery_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "album": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GalleryKind"
+          },
+          "storage_key": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "thumbnail_key": {
+            "type": "string",
+            "nullable": true
+          },
+          "tagged_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tag_id",
+          "gallery_item_id",
+          "member_id",
+          "album",
+          "title",
+          "kind",
+          "storage_key",
+          "content_type",
+          "thumbnail_key",
+          "tagged_at"
+        ]
+      },
+      "ConsentPurpose": {
+        "type": "string",
+        "enum": [
+          "terms",
+          "privacy",
+          "photos_internal",
+          "photos_public",
+          "chat",
+          "newsletter"
+        ]
+      },
+      "EffectiveConsent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "subject_profile_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/ConsentPurpose"
+          },
+          "granted_by_profile_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "legal_document_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "policy_version": {
+            "type": "string",
+            "nullable": true
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "effective": {
+            "type": "boolean"
+          },
+          "recorded_granted": {
+            "type": "boolean"
+          },
+          "granted_by_guardian": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "revoked",
+              "expired_age_16"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "member_id",
+          "subject_profile_id",
+          "purpose",
+          "granted_by_profile_id",
+          "legal_document_id",
+          "policy_version",
+          "recorded_at",
+          "effective",
+          "recorded_granted",
+          "granted_by_guardian",
+          "state"
         ]
       },
       "MemberProfile": {
@@ -1337,1525 +2807,6 @@
           "consents"
         ]
       },
-      "MemberRoleRef": {
-        "type": "object",
-        "properties": {
-          "role_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "key": {
-            "type": "string"
-          },
-          "name_de": {
-            "type": "string"
-          },
-          "name_en": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "role_id",
-          "key",
-          "name_de",
-          "name_en"
-        ]
-      },
-      "MemberDepartmentRef": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "is_lead": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "is_lead"
-        ]
-      },
-      "Routine": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "team_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/RoutineStatus"
-          },
-          "category": {
-            "type": "string",
-            "nullable": true
-          },
-          "music_title": {
-            "type": "string",
-            "nullable": true
-          },
-          "music_artist": {
-            "type": "string",
-            "nullable": true
-          },
-          "music_bpm": {
-            "type": "integer",
-            "nullable": true
-          },
-          "music_duration_ms": {
-            "type": "integer",
-            "nullable": true
-          },
-          "audio_asset_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "image_asset_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "audio_url": {
-            "type": "string",
-            "nullable": true
-          },
-          "image_url": {
-            "type": "string",
-            "nullable": true
-          },
-          "skater_member_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "waveform_peaks": {
-            "type": "array",
-            "nullable": true,
-            "items": {
-              "type": "number"
-            }
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "team_id",
-          "title",
-          "status",
-          "category",
-          "music_title",
-          "music_artist",
-          "music_bpm",
-          "music_duration_ms",
-          "audio_asset_id",
-          "image_asset_id",
-          "audio_url",
-          "image_url",
-          "skater_member_ids",
-          "waveform_peaks",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "RoutineStatus": {
-        "type": "string",
-        "enum": [
-          "draft",
-          "ready",
-          "competition",
-          "archived"
-        ]
-      },
-      "MemberProfileCompetition": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompetitionEntry"
-            }
-          },
-          "scores": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoutineScore"
-            }
-          }
-        },
-        "required": [
-          "entries",
-          "scores"
-        ]
-      },
-      "CompetitionEntry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "routine_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "status": {
-            "$ref": "#/components/schemas/CompetitionEntryStatus"
-          }
-        },
-        "required": [
-          "id",
-          "member_id",
-          "routine_id",
-          "status"
-        ]
-      },
-      "CompetitionEntryStatus": {
-        "type": "string",
-        "enum": [
-          "registered",
-          "confirmed",
-          "withdrawn"
-        ]
-      },
-      "RoutineScore": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "routine_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "competition_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "scored_on": {
-            "type": "string"
-          },
-          "scoring_system": {
-            "type": "string"
-          },
-          "technical_score": {
-            "type": "number",
-            "nullable": true
-          },
-          "components_score": {
-            "type": "number",
-            "nullable": true
-          },
-          "total_score": {
-            "type": "number",
-            "nullable": true
-          },
-          "placement": {
-            "type": "integer",
-            "nullable": true
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "routine_id",
-          "competition_id",
-          "scored_on",
-          "scoring_system",
-          "technical_score",
-          "components_score",
-          "total_score",
-          "placement",
-          "note"
-        ]
-      },
-      "Achievement": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "competition_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "placement": {
-            "type": "integer",
-            "nullable": true
-          },
-          "medal": {
-            "$ref": "#/components/schemas/Medal"
-          },
-          "achieved_on": {
-            "type": "string"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "title",
-          "competition_name",
-          "placement",
-          "medal",
-          "achieved_on",
-          "note",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "Medal": {
-        "type": "string",
-        "nullable": true,
-        "enum": [
-          "gold",
-          "silver",
-          "bronze",
-          null
-        ]
-      },
-      "Attendance": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "event_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "$ref": "#/components/schemas/AttendanceStatus"
-          },
-          "checked_in_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "event_id",
-          "member_id",
-          "status",
-          "checked_in_at"
-        ]
-      },
-      "AttendanceStatus": {
-        "type": "string",
-        "enum": [
-          "present",
-          "late",
-          "excused",
-          "absent"
-        ]
-      },
-      "Checkin": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "event_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "method": {
-            "$ref": "#/components/schemas/CheckinMethod"
-          },
-          "checked_in_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "event_id",
-          "method",
-          "checked_in_at",
-          "created_at"
-        ]
-      },
-      "CheckinMethod": {
-        "type": "string",
-        "enum": [
-          "qr",
-          "manual"
-        ]
-      },
-      "MemberProfileDuty": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "requirements": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DutyRequirement"
-            }
-          },
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DutyEntry"
-            }
-          }
-        },
-        "required": [
-          "requirements",
-          "entries"
-        ]
-      },
-      "DutyRequirement": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "team_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "season_label": {
-            "type": "string"
-          },
-          "required_hours": {
-            "type": "number",
-            "nullable": true
-          },
-          "period_start": {
-            "type": "string"
-          },
-          "period_end": {
-            "type": "string"
-          },
-          "cost_per_hour_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "team_id",
-          "member_id",
-          "season_label",
-          "required_hours",
-          "period_start",
-          "period_end",
-          "cost_per_hour_cents",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "DutyEntry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "hours": {
-            "type": "number",
-            "nullable": true
-          },
-          "activity_date": {
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/DutyKind"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "approved": {
-            "type": "boolean"
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "hours",
-          "activity_date",
-          "kind",
-          "note",
-          "approved",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "DutyKind": {
-        "type": "string",
-        "enum": [
-          "training",
-          "helper",
-          "competition",
-          "other"
-        ]
-      },
-      "EventRsvp": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "event_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "$ref": "#/components/schemas/RsvpStatus"
-          },
-          "comment": {
-            "type": "string",
-            "nullable": true
-          },
-          "responded_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "event_id",
-          "member_id",
-          "status",
-          "comment",
-          "responded_at"
-        ]
-      },
-      "RsvpStatus": {
-        "type": "string",
-        "enum": [
-          "going",
-          "declined",
-          "maybe",
-          "sick"
-        ]
-      },
-      "EquipmentReservation": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "equipment_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "reserved_by_member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "quantity": {
-            "type": "integer",
-            "nullable": true
-          },
-          "from_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "to_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "status": {
-            "$ref": "#/components/schemas/ReservationStatus"
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "equipment_id",
-          "club_id",
-          "reserved_by_member_id",
-          "quantity",
-          "from_at",
-          "to_at",
-          "status",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "ReservationStatus": {
-        "type": "string",
-        "enum": [
-          "active",
-          "returned",
-          "cancelled"
-        ]
-      },
-      "MemberProfileFinance": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "invoices": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Invoice"
-            }
-          },
-          "member_fees": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberFee"
-            }
-          },
-          "sepa_mandates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SepaMandate"
-            }
-          },
-          "donations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Donation"
-            }
-          }
-        },
-        "required": [
-          "invoices",
-          "member_fees",
-          "sepa_mandates",
-          "donations"
-        ]
-      },
-      "Invoice": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "number": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "amount_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "currency": {
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/InvoiceStatus"
-          },
-          "dunning_level": {
-            "type": "integer"
-          },
-          "dunning_fee_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "dunning_interest_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "total_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "vat_total_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "paid_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "open_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "issued_on": {
-            "type": "string",
-            "nullable": true
-          },
-          "due_on": {
-            "type": "string",
-            "nullable": true
-          },
-          "paid_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          },
-          "paid_via": {
-            "type": "string",
-            "nullable": true
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "number",
-          "title",
-          "amount_cents",
-          "currency",
-          "status",
-          "dunning_level",
-          "dunning_fee_cents",
-          "dunning_interest_cents",
-          "total_cents",
-          "vat_total_cents",
-          "paid_cents",
-          "open_cents",
-          "issued_on",
-          "due_on",
-          "paid_at",
-          "paid_via",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "InvoiceStatus": {
-        "type": "string",
-        "enum": [
-          "draft",
-          "open",
-          "partially_paid",
-          "paid",
-          "cancelled"
-        ]
-      },
-      "MemberFee": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "category_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "custom_amount_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "valid_from": {
-            "type": "string"
-          },
-          "valid_until": {
-            "type": "string",
-            "nullable": true
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "deleted_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          },
-          "category_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "category_amount_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "category_period": {
-            "$ref": "#/components/schemas/MembershipPeriod"
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "category_id",
-          "custom_amount_cents",
-          "valid_from",
-          "valid_until",
-          "created_at",
-          "updated_at",
-          "deleted_at"
-        ]
-      },
-      "MembershipPeriod": {
-        "type": "string",
-        "nullable": true,
-        "enum": [
-          "monthly",
-          "quarterly",
-          "yearly",
-          "once",
-          null
-        ]
-      },
-      "SepaMandate": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "mandate_reference": {
-            "type": "string"
-          },
-          "iban_last4": {
-            "type": "string",
-            "nullable": true
-          },
-          "account_holder": {
-            "type": "string"
-          },
-          "signed_on": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "$ref": "#/components/schemas/SepaMandateStatus"
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "deleted_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "mandate_reference",
-          "iban_last4",
-          "account_holder",
-          "signed_on",
-          "status",
-          "created_at",
-          "updated_at",
-          "deleted_at"
-        ]
-      },
-      "SepaMandateStatus": {
-        "type": "string",
-        "enum": [
-          "active",
-          "revoked"
-        ]
-      },
-      "Donation": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "donor_name": {
-            "type": "string"
-          },
-          "donor_address": {
-            "type": "string",
-            "nullable": true
-          },
-          "amount_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "donation_date": {
-            "type": "string"
-          },
-          "receipt_number": {
-            "type": "string"
-          },
-          "purpose": {
-            "type": "string",
-            "nullable": true
-          },
-          "issued_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "deleted_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "donor_name",
-          "donor_address",
-          "amount_cents",
-          "donation_date",
-          "receipt_number",
-          "purpose",
-          "issued_at",
-          "created_at",
-          "updated_at",
-          "deleted_at"
-        ]
-      },
-      "MemberAssessment": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "author_member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "body": {
-            "type": "string"
-          },
-          "rating_technik": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 5
-          },
-          "rating_ausdruck": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 5
-          },
-          "assessed_on": {
-            "type": "string"
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "author_member_id",
-          "body",
-          "rating_technik",
-          "rating_ausdruck",
-          "assessed_on",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "MemberPhoto": {
-        "type": "object",
-        "properties": {
-          "tag_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "gallery_item_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "album": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/GalleryKind"
-          },
-          "storage_key": {
-            "type": "string"
-          },
-          "content_type": {
-            "type": "string"
-          },
-          "thumbnail_key": {
-            "type": "string",
-            "nullable": true
-          },
-          "tagged_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "tag_id",
-          "gallery_item_id",
-          "member_id",
-          "album",
-          "title",
-          "kind",
-          "storage_key",
-          "content_type",
-          "thumbnail_key",
-          "tagged_at"
-        ]
-      },
-      "GalleryKind": {
-        "type": "string",
-        "enum": [
-          "photo",
-          "video"
-        ]
-      },
-      "EffectiveConsent": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "member_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "subject_profile_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "purpose": {
-            "$ref": "#/components/schemas/ConsentPurpose"
-          },
-          "granted_by_profile_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "legal_document_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "policy_version": {
-            "type": "string",
-            "nullable": true
-          },
-          "recorded_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "effective": {
-            "type": "boolean"
-          },
-          "recorded_granted": {
-            "type": "boolean"
-          },
-          "granted_by_guardian": {
-            "type": "boolean"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "valid",
-              "revoked",
-              "expired_age_16"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "member_id",
-          "subject_profile_id",
-          "purpose",
-          "granted_by_profile_id",
-          "legal_document_id",
-          "policy_version",
-          "recorded_at",
-          "effective",
-          "recorded_granted",
-          "granted_by_guardian",
-          "state"
-        ]
-      },
-      "ConsentPurpose": {
-        "type": "string",
-        "enum": [
-          "terms",
-          "privacy",
-          "photos_internal",
-          "photos_public",
-          "chat",
-          "newsletter"
-        ]
-      },
       "ChildCreated": {
         "type": "object",
         "properties": {
@@ -2934,6 +2885,15 @@
           "child_member_id"
         ]
       },
+      "RealConsentPurpose": {
+        "type": "string",
+        "enum": [
+          "photos_internal",
+          "photos_public",
+          "chat",
+          "newsletter"
+        ]
+      },
       "ConsentDeclare": {
         "type": "object",
         "properties": {
@@ -2958,13 +2918,22 @@
           "granted"
         ]
       },
-      "RealConsentPurpose": {
+      "WaitlistKind": {
         "type": "string",
         "enum": [
-          "photos_internal",
-          "photos_public",
-          "chat",
-          "newsletter"
+          "facility",
+          "equipment",
+          "team",
+          "event"
+        ]
+      },
+      "WaitlistStatus": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "offered",
+          "fulfilled",
+          "cancelled"
         ]
       },
       "Waitlist": {
@@ -3003,8 +2972,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -3014,8 +2982,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -3030,24 +2997,6 @@
           "status",
           "created_at",
           "updated_at"
-        ]
-      },
-      "WaitlistKind": {
-        "type": "string",
-        "enum": [
-          "facility",
-          "equipment",
-          "team",
-          "event"
-        ]
-      },
-      "WaitlistStatus": {
-        "type": "string",
-        "enum": [
-          "waiting",
-          "offered",
-          "fulfilled",
-          "cancelled"
         ]
       },
       "WaitlistCreate": {
@@ -3127,8 +3076,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -3138,8 +3086,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -3202,43 +3149,12 @@
           }
         }
       },
-      "BudgetReport": {
-        "type": "object",
-        "properties": {
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "year": {
-            "type": "integer",
-            "nullable": true
-          },
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BudgetReportRow"
-            }
-          },
-          "planned_total_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "actual_total_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "variance_total_cents": {
-            "type": "integer",
-            "nullable": true
-          }
-        },
-        "required": [
-          "club_id",
-          "year",
-          "rows",
-          "planned_total_cents",
-          "actual_total_cents",
-          "variance_total_cents"
+      "LedgerCategoryKind": {
+        "type": "string",
+        "nullable": true,
+        "enum": [
+          "income",
+          "expense"
         ]
       },
       "BudgetReportRow": {
@@ -3277,41 +3193,43 @@
           "variance_cents"
         ]
       },
-      "LedgerCategoryKind": {
-        "type": "string",
-        "nullable": true,
-        "enum": [
-          "income",
-          "expense",
-          null
-        ]
-      },
-      "Me": {
+      "BudgetReport": {
         "type": "object",
         "properties": {
-          "profile_id": {
+          "club_id": {
             "type": "string",
             "format": "uuid"
           },
-          "display_name": {
-            "type": "string",
+          "year": {
+            "type": "integer",
             "nullable": true
           },
-          "locale": {
-            "type": "string"
-          },
-          "memberships": {
+          "rows": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MeMembership"
+              "$ref": "#/components/schemas/BudgetReportRow"
             }
+          },
+          "planned_total_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "actual_total_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "variance_total_cents": {
+            "type": "integer",
+            "nullable": true
           }
         },
         "required": [
-          "profile_id",
-          "display_name",
-          "locale",
-          "memberships"
+          "club_id",
+          "year",
+          "rows",
+          "planned_total_cents",
+          "actual_total_cents",
+          "variance_total_cents"
         ]
       },
       "MeMembership": {
@@ -3370,8 +3288,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -3388,8 +3305,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -3399,8 +3315,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -3423,6 +3338,34 @@
           "avatar_url",
           "created_at",
           "updated_at"
+        ]
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "display_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "locale": {
+            "type": "string"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeMembership"
+            }
+          }
+        },
+        "required": [
+          "profile_id",
+          "display_name",
+          "locale",
+          "memberships"
         ]
       },
       "MeUpdate": {
@@ -3472,42 +3415,6 @@
           "ok"
         ]
       },
-      "UserPreferences": {
-        "type": "object",
-        "properties": {
-          "profile_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "locale": {
-            "type": "string"
-          },
-          "theme": {
-            "$ref": "#/components/schemas/ThemePreference"
-          },
-          "notifications": {
-            "$ref": "#/components/schemas/NotificationPrefs"
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "profile_id",
-          "locale",
-          "theme",
-          "notifications",
-          "updated_at"
-        ]
-      },
       "ThemePreference": {
         "type": "string",
         "enum": [
@@ -3533,6 +3440,41 @@
           }
         }
       },
+      "UserPreferences": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemePreference"
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/NotificationPrefs"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profile_id",
+          "locale",
+          "theme",
+          "notifications",
+          "updated_at"
+        ]
+      },
       "UserPreferencesUpdate": {
         "type": "object",
         "properties": {
@@ -3549,34 +3491,24 @@
           }
         }
       },
-      "CapabilityResolution": {
-        "type": "object",
-        "properties": {
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "role_keys": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "is_platform_admin": {
-            "type": "boolean"
-          },
-          "capabilities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ResolvedCapability"
-            }
-          }
-        },
-        "required": [
-          "club_id",
-          "role_keys",
-          "is_platform_admin",
-          "capabilities"
+      "CapabilityLevel": {
+        "type": "string",
+        "enum": [
+          "none",
+          "read_own",
+          "read_team",
+          "read_all",
+          "edit",
+          "manage"
+        ]
+      },
+      "CapabilityEnforcement": {
+        "type": "string",
+        "enum": [
+          "enforced",
+          "partial",
+          "write_only",
+          "unenforced"
         ]
       },
       "ResolvedCapability": {
@@ -3625,24 +3557,34 @@
           "enforcement"
         ]
       },
-      "CapabilityLevel": {
-        "type": "string",
-        "enum": [
-          "none",
-          "read_own",
-          "read_team",
-          "read_all",
-          "edit",
-          "manage"
-        ]
-      },
-      "CapabilityEnforcement": {
-        "type": "string",
-        "enum": [
-          "enforced",
-          "partial",
-          "write_only",
-          "unenforced"
+      "CapabilityResolution": {
+        "type": "object",
+        "properties": {
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_platform_admin": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolvedCapability"
+            }
+          }
+        },
+        "required": [
+          "club_id",
+          "role_keys",
+          "is_platform_admin",
+          "capabilities"
         ]
       },
       "Capability": {
@@ -3738,8 +3680,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -3749,8 +3690,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -3902,8 +3842,7 @@
             "enum": [
               "enforced",
               "partial",
-              "menu_only",
-              null
+              "menu_only"
             ]
           },
           "default_enabled": {
@@ -3979,8 +3918,7 @@
             "enum": [
               "enforced",
               "partial",
-              "menu_only",
-              null
+              "menu_only"
             ]
           },
           "default_enabled": {
@@ -4020,6 +3958,14 @@
           "visibility_source"
         ]
       },
+      "ModuleVisibilityScope": {
+        "type": "string",
+        "enum": [
+          "role",
+          "department",
+          "member"
+        ]
+      },
       "ModuleVisibilityRow": {
         "type": "object",
         "properties": {
@@ -4056,14 +4002,6 @@
           "default_visible",
           "override",
           "effective"
-        ]
-      },
-      "ModuleVisibilityScope": {
-        "type": "string",
-        "enum": [
-          "role",
-          "department",
-          "member"
         ]
       },
       "ModuleVisibilitySet": {
@@ -4130,8 +4068,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -4141,8 +4078,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -4252,8 +4188,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -4263,8 +4198,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -4410,8 +4344,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -4451,8 +4384,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -4505,48 +4437,6 @@
           "teams",
           "events",
           "open_invoices"
-        ]
-      },
-      "PlatformSettings": {
-        "type": "object",
-        "properties": {
-          "smtp": {
-            "$ref": "#/components/schemas/PlatformSmtp"
-          },
-          "legal": {
-            "$ref": "#/components/schemas/PlatformLegal"
-          },
-          "content": {
-            "$ref": "#/components/schemas/PlatformContent"
-          },
-          "feature_flags": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "boolean"
-            }
-          },
-          "billing": {
-            "$ref": "#/components/schemas/PlatformBilling"
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "smtp",
-          "legal",
-          "content",
-          "feature_flags",
-          "billing",
-          "updated_at"
         ]
       },
       "PlatformSmtp": {
@@ -4652,17 +4542,17 @@
           "trial_days"
         ]
       },
-      "PlatformSettingsPatch": {
+      "PlatformSettings": {
         "type": "object",
         "properties": {
           "smtp": {
-            "$ref": "#/components/schemas/PlatformSmtpPatch"
+            "$ref": "#/components/schemas/PlatformSmtp"
           },
           "legal": {
-            "$ref": "#/components/schemas/PlatformLegalPatch"
+            "$ref": "#/components/schemas/PlatformLegal"
           },
           "content": {
-            "$ref": "#/components/schemas/PlatformContentPatch"
+            "$ref": "#/components/schemas/PlatformContent"
           },
           "feature_flags": {
             "type": "object",
@@ -4671,9 +4561,27 @@
             }
           },
           "billing": {
-            "$ref": "#/components/schemas/PlatformBillingPatch"
+            "$ref": "#/components/schemas/PlatformBilling"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
           }
-        }
+        },
+        "required": [
+          "smtp",
+          "legal",
+          "content",
+          "feature_flags",
+          "billing",
+          "updated_at"
+        ]
       },
       "PlatformSmtpPatch": {
         "type": "object",
@@ -4754,6 +4662,29 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 365
+          }
+        }
+      },
+      "PlatformSettingsPatch": {
+        "type": "object",
+        "properties": {
+          "smtp": {
+            "$ref": "#/components/schemas/PlatformSmtpPatch"
+          },
+          "legal": {
+            "$ref": "#/components/schemas/PlatformLegalPatch"
+          },
+          "content": {
+            "$ref": "#/components/schemas/PlatformContentPatch"
+          },
+          "feature_flags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "billing": {
+            "$ref": "#/components/schemas/PlatformBillingPatch"
           }
         }
       },
@@ -4853,8 +4784,7 @@
             "enum": [
               "stripe",
               "revenuecat",
-              "manual",
-              null
+              "manual"
             ]
           },
           "provider_ref": {
@@ -4867,8 +4797,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -4881,8 +4810,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -4902,6 +4830,23 @@
           "provider_ref",
           "valid_until",
           "updated_at"
+        ]
+      },
+      "PlatformTier": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "pro",
+          "premium"
+        ]
+      },
+      "PlatformEntitlementStatus": {
+        "type": "string",
+        "enum": [
+          "trial",
+          "active",
+          "past_due",
+          "canceled"
         ]
       },
       "PlatformEntitlementPatch": {
@@ -4934,45 +4879,6 @@
           "status"
         ]
       },
-      "PlatformTier": {
-        "type": "string",
-        "enum": [
-          "basic",
-          "pro",
-          "premium"
-        ]
-      },
-      "PlatformEntitlementStatus": {
-        "type": "string",
-        "enum": [
-          "trial",
-          "active",
-          "past_due",
-          "canceled"
-        ]
-      },
-      "PlatformPayments": {
-        "type": "object",
-        "properties": {
-          "events": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlatformPaymentEvent"
-            }
-          },
-          "subscription_summary": {
-            "$ref": "#/components/schemas/PlatformSubscriptionSummary"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PlatformPaymentsPage"
-          }
-        },
-        "required": [
-          "events",
-          "subscription_summary",
-          "page"
-        ]
-      },
       "PlatformPaymentEvent": {
         "type": "object",
         "properties": {
@@ -5003,8 +4909,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -5014,8 +4919,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -5088,6 +4992,28 @@
           "offset"
         ]
       },
+      "PlatformPayments": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformPaymentEvent"
+            }
+          },
+          "subscription_summary": {
+            "$ref": "#/components/schemas/PlatformSubscriptionSummary"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PlatformPaymentsPage"
+          }
+        },
+        "required": [
+          "events",
+          "subscription_summary",
+          "page"
+        ]
+      },
       "PlatformProduct": {
         "type": "object",
         "properties": {
@@ -5139,8 +5065,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -5150,8 +5075,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -5256,8 +5180,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -5267,8 +5190,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -5289,38 +5211,6 @@
           "skater_count",
           "created_at",
           "updated_at"
-        ]
-      },
-      "PlatformSystem": {
-        "type": "object",
-        "properties": {
-          "app_version": {
-            "type": "string"
-          },
-          "auth_mode": {
-            "type": "string",
-            "enum": [
-              "dev",
-              "selfhosted",
-              "prod"
-            ]
-          },
-          "db": {
-            "$ref": "#/components/schemas/PlatformSystemDb"
-          },
-          "migrations": {
-            "$ref": "#/components/schemas/PlatformSystemMigrations"
-          },
-          "health": {
-            "$ref": "#/components/schemas/PlatformSystemHealth"
-          }
-        },
-        "required": [
-          "app_version",
-          "auth_mode",
-          "db",
-          "migrations",
-          "health"
         ]
       },
       "PlatformSystemDb": {
@@ -5403,8 +5293,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -5412,6 +5301,53 @@
         "required": [
           "status",
           "db_time"
+        ]
+      },
+      "PlatformSystem": {
+        "type": "object",
+        "properties": {
+          "app_version": {
+            "type": "string"
+          },
+          "auth_mode": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "selfhosted",
+              "prod"
+            ]
+          },
+          "db": {
+            "$ref": "#/components/schemas/PlatformSystemDb"
+          },
+          "migrations": {
+            "$ref": "#/components/schemas/PlatformSystemMigrations"
+          },
+          "health": {
+            "$ref": "#/components/schemas/PlatformSystemHealth"
+          }
+        },
+        "required": [
+          "app_version",
+          "auth_mode",
+          "db",
+          "migrations",
+          "health"
+        ]
+      },
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "training",
+          "competition",
+          "other"
+        ]
+      },
+      "EventAudience": {
+        "type": "string",
+        "enum": [
+          "teams",
+          "club"
         ]
       },
       "Event": {
@@ -5445,8 +5381,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -5456,8 +5391,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -5488,8 +5422,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -5499,8 +5432,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -5522,21 +5454,6 @@
           "updated_at"
         ]
       },
-      "EventType": {
-        "type": "string",
-        "enum": [
-          "training",
-          "competition",
-          "other"
-        ]
-      },
-      "EventAudience": {
-        "type": "string",
-        "enum": [
-          "teams",
-          "club"
-        ]
-      },
       "EventCreate": {
         "type": "object",
         "properties": {
@@ -5545,7 +5462,14 @@
             "format": "uuid"
           },
           "type": {
-            "$ref": "#/components/schemas/EventType"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventType"
+              },
+              {
+                "default": "training"
+              }
+            ]
           },
           "title": {
             "type": "string",
@@ -5566,7 +5490,14 @@
             "format": "date-time"
           },
           "audience": {
-            "$ref": "#/components/schemas/EventAudience"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventAudience"
+              },
+              {
+                "default": "teams"
+              }
+            ]
           },
           "team_ids": {
             "type": "array",
@@ -5662,119 +5593,18 @@
           "status"
         ]
       },
-      "EventRide": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "event_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "driver_member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "driver_first_name": {
-            "type": "string"
-          },
-          "driver_last_name": {
-            "type": "string"
-          },
-          "abfahrtsort": {
-            "type": "string"
-          },
-          "abfahrtszeit": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "plaetze_gesamt": {
-            "type": "integer"
-          },
-          "plaetze_frei": {
-            "type": "integer"
-          },
-          "notiz": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "$ref": "#/components/schemas/EventRideStatus"
-          },
-          "rueckrufnummer": {
-            "type": "string",
-            "nullable": true
-          },
-          "kontakt_sichtbar": {
-            "type": "boolean"
-          },
-          "riders": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EventRideRider"
-            }
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "club_id",
-          "event_id",
-          "driver_member_id",
-          "driver_first_name",
-          "driver_last_name",
-          "abfahrtsort",
-          "abfahrtszeit",
-          "plaetze_gesamt",
-          "plaetze_frei",
-          "notiz",
-          "status",
-          "rueckrufnummer",
-          "kontakt_sichtbar",
-          "riders",
-          "created_at",
-          "updated_at"
-        ]
-      },
       "EventRideStatus": {
         "type": "string",
         "enum": [
           "offen",
           "voll",
+          "abgesagt"
+        ]
+      },
+      "EventRideRiderStatus": {
+        "type": "string",
+        "enum": [
+          "zugesagt",
           "abgesagt"
         ]
       },
@@ -5813,8 +5643,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -5824,8 +5653,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -5842,11 +5670,109 @@
           "updated_at"
         ]
       },
-      "EventRideRiderStatus": {
-        "type": "string",
-        "enum": [
-          "zugesagt",
-          "abgesagt"
+      "EventRide": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driver_member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driver_first_name": {
+            "type": "string"
+          },
+          "driver_last_name": {
+            "type": "string"
+          },
+          "abfahrtsort": {
+            "type": "string"
+          },
+          "abfahrtszeit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "plaetze_gesamt": {
+            "type": "integer"
+          },
+          "plaetze_frei": {
+            "type": "integer"
+          },
+          "notiz": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/EventRideStatus"
+          },
+          "rueckrufnummer": {
+            "type": "string",
+            "nullable": true
+          },
+          "kontakt_sichtbar": {
+            "type": "boolean"
+          },
+          "riders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventRideRider"
+            }
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "event_id",
+          "driver_member_id",
+          "driver_first_name",
+          "driver_last_name",
+          "abfahrtsort",
+          "abfahrtszeit",
+          "plaetze_gesamt",
+          "plaetze_frei",
+          "notiz",
+          "status",
+          "rueckrufnummer",
+          "kontakt_sichtbar",
+          "riders",
+          "created_at",
+          "updated_at"
         ]
       },
       "EventRideCreate": {
@@ -6104,8 +6030,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -6139,6 +6064,15 @@
           "revoked"
         ]
       },
+      "CompetitionStatus": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "running",
+          "done",
+          "cancelled"
+        ]
+      },
       "Competition": {
         "type": "object",
         "properties": {
@@ -6163,8 +6097,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -6174,8 +6107,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -6198,8 +6130,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -6209,8 +6140,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -6227,15 +6157,6 @@
           "entries",
           "created_at",
           "updated_at"
-        ]
-      },
-      "CompetitionStatus": {
-        "type": "string",
-        "enum": [
-          "upcoming",
-          "running",
-          "done",
-          "cancelled"
         ]
       },
       "CompetitionCreate": {
@@ -6264,7 +6185,14 @@
             "type": "string"
           },
           "status": {
-            "$ref": "#/components/schemas/CompetitionStatus"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompetitionStatus"
+              },
+              {
+                "default": "upcoming"
+              }
+            ]
           }
         },
         "required": [
@@ -6301,29 +6229,6 @@
             "$ref": "#/components/schemas/CompetitionStatus"
           }
         }
-      },
-      "CompetitionStandings": {
-        "type": "object",
-        "properties": {
-          "competition_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompetitionStandingRow"
-            }
-          }
-        },
-        "required": [
-          "competition_id",
-          "name",
-          "rows"
-        ]
       },
       "CompetitionStandingRow": {
         "type": "object",
@@ -6393,6 +6298,29 @@
           "total_score",
           "placement",
           "delta"
+        ]
+      },
+      "CompetitionStandings": {
+        "type": "object",
+        "properties": {
+          "competition_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompetitionStandingRow"
+            }
+          }
+        },
+        "required": [
+          "competition_id",
+          "name",
+          "rows"
         ]
       },
       "PublicRoutine": {
@@ -6749,8 +6677,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -6760,8 +6687,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -6819,8 +6745,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -6833,8 +6758,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -6844,8 +6768,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -6941,8 +6864,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -6952,8 +6874,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -7098,8 +7019,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7109,8 +7029,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -7161,6 +7080,32 @@
           "body"
         ]
       },
+      "SupportTicketStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "in_progress",
+          "waiting_on_club",
+          "closed"
+        ]
+      },
+      "SupportTicketPriority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "normal",
+          "high",
+          "urgent"
+        ]
+      },
+      "SupportActor": {
+        "type": "string",
+        "nullable": true,
+        "enum": [
+          "club",
+          "platform"
+        ]
+      },
       "SupportTicket": {
         "type": "object",
         "properties": {
@@ -7199,8 +7144,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -7219,8 +7163,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -7233,8 +7176,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7244,8 +7186,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -7267,31 +7208,55 @@
           "updated_at"
         ]
       },
-      "SupportTicketStatus": {
-        "type": "string",
-        "enum": [
-          "open",
-          "in_progress",
-          "waiting_on_club",
-          "closed"
-        ]
-      },
-      "SupportTicketPriority": {
-        "type": "string",
-        "enum": [
-          "low",
-          "normal",
-          "high",
-          "urgent"
-        ]
-      },
-      "SupportActor": {
-        "type": "string",
-        "nullable": true,
-        "enum": [
-          "club",
-          "platform",
-          null
+      "SupportMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author_profile_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "author_kind": {
+            "$ref": "#/components/schemas/SupportActor"
+          },
+          "body": {
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ticket_id",
+          "club_id",
+          "author_profile_id",
+          "author_name",
+          "author_kind",
+          "body",
+          "created_at"
         ]
       },
       "SupportTicketDetail": {
@@ -7332,8 +7297,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -7352,8 +7316,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -7366,8 +7329,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7377,8 +7339,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7405,58 +7366,6 @@
           "created_at",
           "updated_at",
           "messages"
-        ]
-      },
-      "SupportMessage": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "ticket_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "author_profile_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "author_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "author_kind": {
-            "$ref": "#/components/schemas/SupportActor"
-          },
-          "body": {
-            "type": "string"
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "string",
-                "format": "date-time"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "ticket_id",
-          "club_id",
-          "author_profile_id",
-          "author_name",
-          "author_kind",
-          "body",
-          "created_at"
         ]
       },
       "SupportTicketCreate": {
@@ -7507,6 +7416,18 @@
           }
         }
       },
+      "ExerciseCategory": {
+        "type": "string",
+        "enum": [
+          "warmup",
+          "stretching",
+          "strength",
+          "jump",
+          "spin",
+          "steps",
+          "combination"
+        ]
+      },
       "Exercise": {
         "type": "object",
         "properties": {
@@ -7554,8 +7475,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7565,8 +7485,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -7584,18 +7503,6 @@
           "duration_seconds",
           "created_at",
           "updated_at"
-        ]
-      },
-      "ExerciseCategory": {
-        "type": "string",
-        "enum": [
-          "warmup",
-          "stretching",
-          "strength",
-          "jump",
-          "spin",
-          "steps",
-          "combination"
         ]
       },
       "ExerciseCreate": {
@@ -7676,6 +7583,15 @@
           }
         }
       },
+      "FacilityKind": {
+        "type": "string",
+        "enum": [
+          "hall",
+          "room",
+          "outdoor",
+          "other"
+        ]
+      },
       "Facility": {
         "type": "object",
         "properties": {
@@ -7711,8 +7627,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7722,8 +7637,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -7740,15 +7654,6 @@
           "updated_at"
         ]
       },
-      "FacilityKind": {
-        "type": "string",
-        "enum": [
-          "hall",
-          "room",
-          "outdoor",
-          "other"
-        ]
-      },
       "FacilityCreate": {
         "type": "object",
         "properties": {
@@ -7761,7 +7666,14 @@
             "minLength": 1
           },
           "kind": {
-            "$ref": "#/components/schemas/FacilityKind"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityKind"
+              },
+              {
+                "default": "hall"
+              }
+            ]
           },
           "address": {
             "type": "string"
@@ -7804,6 +7716,14 @@
           }
         }
       },
+      "BookingStatus": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "pending",
+          "cancelled"
+        ]
+      },
       "FacilityBooking": {
         "type": "object",
         "properties": {
@@ -7837,8 +7757,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7848,8 +7767,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7862,8 +7780,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -7873,8 +7790,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -7891,14 +7807,6 @@
           "status",
           "created_at",
           "updated_at"
-        ]
-      },
-      "BookingStatus": {
-        "type": "string",
-        "enum": [
-          "confirmed",
-          "pending",
-          "cancelled"
         ]
       },
       "FacilityBookingCreate": {
@@ -7933,7 +7841,14 @@
             "format": "date-time"
           },
           "status": {
-            "$ref": "#/components/schemas/BookingStatus"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingStatus"
+              },
+              {
+                "default": "confirmed"
+              }
+            ]
           }
         },
         "required": [
@@ -7969,6 +7884,14 @@
             "$ref": "#/components/schemas/BookingStatus"
           }
         }
+      },
+      "EquipmentCondition": {
+        "type": "string",
+        "enum": [
+          "good",
+          "fair",
+          "defect"
+        ]
       },
       "Equipment": {
         "type": "object",
@@ -8009,8 +7932,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -8020,8 +7942,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -8037,14 +7958,6 @@
           "notes",
           "created_at",
           "updated_at"
-        ]
-      },
-      "EquipmentCondition": {
-        "type": "string",
-        "enum": [
-          "good",
-          "fair",
-          "defect"
         ]
       },
       "EquipmentCreate": {
@@ -8071,7 +7984,14 @@
             "minimum": 0
           },
           "condition": {
-            "$ref": "#/components/schemas/EquipmentCondition"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentCondition"
+              },
+              {
+                "default": "good"
+              }
+            ]
           },
           "notes": {
             "type": "string"
@@ -8140,7 +8060,14 @@
             "format": "date-time"
           },
           "status": {
-            "$ref": "#/components/schemas/ReservationStatus"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationStatus"
+              },
+              {
+                "default": "active"
+              }
+            ]
           }
         },
         "required": [
@@ -8243,6 +8170,12 @@
           }
         }
       },
+      "Weekday": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6,
+        "description": "Wochentag: 0 = Montag, 1 = Dienstag, … 6 = Sonntag (ISO-8601, Woche beginnt montags)."
+      },
       "TrainingSlot": {
         "type": "object",
         "properties": {
@@ -8292,8 +8225,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -8303,8 +8235,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -8323,12 +8254,6 @@
           "created_at",
           "updated_at"
         ]
-      },
-      "Weekday": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 6,
-        "description": "Wochentag: 0 = Montag, 1 = Dienstag, … 6 = Sonntag (ISO-8601, Woche beginnt montags)."
       },
       "TrainingSlotCreate": {
         "type": "object",
@@ -8557,7 +8482,14 @@
             "format": "date"
           },
           "kind": {
-            "$ref": "#/components/schemas/DutyKind"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DutyKind"
+              },
+              {
+                "default": "training"
+              }
+            ]
           },
           "note": {
             "type": "string"
@@ -8597,6 +8529,14 @@
             "type": "boolean"
           }
         }
+      },
+      "ChatChannelType": {
+        "type": "string",
+        "enum": [
+          "team",
+          "direct",
+          "broadcast"
+        ]
       },
       "ChatChannel": {
         "type": "object",
@@ -8646,8 +8586,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -8666,14 +8605,6 @@
           "last_image_url",
           "last_sender_member_id",
           "last_message_at"
-        ]
-      },
-      "ChatChannelType": {
-        "type": "string",
-        "enum": [
-          "team",
-          "direct",
-          "broadcast"
         ]
       },
       "ChatMessage": {
@@ -8718,8 +8649,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -8767,6 +8697,15 @@
         "required": [
           "club_id",
           "channel_type"
+        ]
+      },
+      "ChatReportStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "in_review",
+          "resolved",
+          "dismissed"
         ]
       },
       "ChatReport": {
@@ -8821,8 +8760,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -8835,8 +8773,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -8854,15 +8791,6 @@
           "handled_by_member_id",
           "handled_at",
           "created_at"
-        ]
-      },
-      "ChatReportStatus": {
-        "type": "string",
-        "enum": [
-          "open",
-          "in_review",
-          "resolved",
-          "dismissed"
         ]
       },
       "ChatReportCreate": {
@@ -8915,7 +8843,14 @@
             "format": "uuid"
           },
           "method": {
-            "$ref": "#/components/schemas/CheckinMethod"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckinMethod"
+              },
+              {
+                "default": "qr"
+              }
+            ]
           },
           "checked_in_at": {
             "type": "string",
@@ -8974,8 +8909,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -8985,8 +8919,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -9132,8 +9065,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -9225,8 +9157,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -9299,8 +9230,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -9310,8 +9240,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -9364,73 +9293,6 @@
           "storage_key",
           "content_type",
           "size_bytes"
-        ]
-      },
-      "ReportSummary": {
-        "type": "object",
-        "properties": {
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "members_total": {
-            "type": "integer",
-            "nullable": true
-          },
-          "members_active": {
-            "type": "integer",
-            "nullable": true
-          },
-          "members_by_role": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportRoleCount"
-            }
-          },
-          "members_by_team": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportTeamCount"
-            }
-          },
-          "attendance_rate": {
-            "type": "number",
-            "nullable": true
-          },
-          "open_invoices_total_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "open_invoices_count": {
-            "type": "integer",
-            "nullable": true
-          },
-          "medals": {
-            "$ref": "#/components/schemas/ReportMedalCounts"
-          },
-          "upcoming_events_count": {
-            "type": "integer",
-            "nullable": true
-          },
-          "upcoming_events": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportUpcomingEvent"
-            }
-          }
-        },
-        "required": [
-          "club_id",
-          "members_total",
-          "members_active",
-          "members_by_role",
-          "members_by_team",
-          "attendance_rate",
-          "open_invoices_total_cents",
-          "open_invoices_count",
-          "medals",
-          "upcoming_events_count",
-          "upcoming_events"
         ]
       },
       "ReportRoleCount": {
@@ -9511,8 +9373,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -9522,6 +9383,127 @@
           "title",
           "type",
           "starts_at"
+        ]
+      },
+      "ReportSummary": {
+        "type": "object",
+        "properties": {
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "members_total": {
+            "type": "integer",
+            "nullable": true
+          },
+          "members_active": {
+            "type": "integer",
+            "nullable": true
+          },
+          "members_by_role": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRoleCount"
+            }
+          },
+          "members_by_team": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportTeamCount"
+            }
+          },
+          "attendance_rate": {
+            "type": "number",
+            "nullable": true
+          },
+          "open_invoices_total_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "open_invoices_count": {
+            "type": "integer",
+            "nullable": true
+          },
+          "medals": {
+            "$ref": "#/components/schemas/ReportMedalCounts"
+          },
+          "upcoming_events_count": {
+            "type": "integer",
+            "nullable": true
+          },
+          "upcoming_events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportUpcomingEvent"
+            }
+          }
+        },
+        "required": [
+          "club_id",
+          "members_total",
+          "members_active",
+          "members_by_role",
+          "members_by_team",
+          "attendance_rate",
+          "open_invoices_total_cents",
+          "open_invoices_count",
+          "medals",
+          "upcoming_events_count",
+          "upcoming_events"
+        ]
+      },
+      "AnnualCategoryRow": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "category_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LedgerCategoryKind"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "category_id",
+          "category_name",
+          "kind",
+          "amount_cents"
+        ]
+      },
+      "AnnualYearTotals": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "nullable": true
+          },
+          "income_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "expense_cents": {
+            "type": "integer",
+            "nullable": true
+          },
+          "net_cents": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "year",
+          "income_cents",
+          "expense_cents",
+          "net_cents"
         ]
       },
       "AnnualReport": {
@@ -9592,58 +9574,11 @@
           "open_items_total_cents"
         ]
       },
-      "AnnualCategoryRow": {
-        "type": "object",
-        "properties": {
-          "category_id": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "category_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "kind": {
-            "$ref": "#/components/schemas/LedgerCategoryKind"
-          },
-          "amount_cents": {
-            "type": "integer",
-            "nullable": true
-          }
-        },
-        "required": [
-          "category_id",
-          "category_name",
-          "kind",
-          "amount_cents"
-        ]
-      },
-      "AnnualYearTotals": {
-        "type": "object",
-        "properties": {
-          "year": {
-            "type": "integer",
-            "nullable": true
-          },
-          "income_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "expense_cents": {
-            "type": "integer",
-            "nullable": true
-          },
-          "net_cents": {
-            "type": "integer",
-            "nullable": true
-          }
-        },
-        "required": [
-          "year",
-          "income_cents",
-          "expense_cents",
-          "net_cents"
+      "AnniversaryKind": {
+        "type": "string",
+        "enum": [
+          "membership",
+          "birthday"
         ]
       },
       "Anniversary": {
@@ -9677,13 +9612,6 @@
           "date",
           "years",
           "days_until"
-        ]
-      },
-      "AnniversaryKind": {
-        "type": "string",
-        "enum": [
-          "membership",
-          "birthday"
         ]
       },
       "Department": {
@@ -9725,8 +9653,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -9736,8 +9663,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -9818,6 +9744,22 @@
           }
         }
       },
+      "LockerStatus": {
+        "type": "string",
+        "enum": [
+          "free",
+          "assigned",
+          "broken"
+        ]
+      },
+      "LockerSize": {
+        "type": "string",
+        "enum": [
+          "klein",
+          "mittel",
+          "gross"
+        ]
+      },
       "Locker": {
         "type": "object",
         "properties": {
@@ -9864,8 +9806,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -9875,8 +9816,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -9896,22 +9836,6 @@
           "updated_at"
         ]
       },
-      "LockerStatus": {
-        "type": "string",
-        "enum": [
-          "free",
-          "assigned",
-          "broken"
-        ]
-      },
-      "LockerSize": {
-        "type": "string",
-        "enum": [
-          "klein",
-          "mittel",
-          "gross"
-        ]
-      },
       "LockerCreate": {
         "type": "object",
         "properties": {
@@ -9928,10 +9852,24 @@
             "nullable": true
           },
           "status": {
-            "$ref": "#/components/schemas/LockerStatus"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LockerStatus"
+              },
+              {
+                "default": "free"
+              }
+            ]
           },
           "size": {
-            "$ref": "#/components/schemas/LockerSize"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LockerSize"
+              },
+              {
+                "default": "mittel"
+              }
+            ]
           },
           "price_per_month_cents": {
             "type": "integer",
@@ -9998,6 +9936,14 @@
           "member_id"
         ]
       },
+      "LockerRentalStatus": {
+        "type": "string",
+        "enum": [
+          "aktiv",
+          "beendet",
+          "gekuendigt"
+        ]
+      },
       "LockerRental": {
         "type": "object",
         "properties": {
@@ -10041,8 +9987,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -10052,8 +9997,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -10070,14 +10014,6 @@
           "note",
           "created_at",
           "updated_at"
-        ]
-      },
-      "LockerRentalStatus": {
-        "type": "string",
-        "enum": [
-          "aktiv",
-          "beendet",
-          "gekuendigt"
         ]
       },
       "LockerRentalCreate": {
@@ -10110,7 +10046,14 @@
             "format": "date"
           },
           "status": {
-            "$ref": "#/components/schemas/LockerRentalStatus"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LockerRentalStatus"
+              },
+              {
+                "default": "aktiv"
+              }
+            ]
           },
           "note": {
             "type": "string",
@@ -10273,8 +10216,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -10284,8 +10226,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -10431,8 +10372,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -10442,8 +10382,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -10528,6 +10467,13 @@
           "club_id"
         ]
       },
+      "CounterpartyKind": {
+        "type": "string",
+        "enum": [
+          "person",
+          "org"
+        ]
+      },
       "LedgerEntry": {
         "type": "object",
         "properties": {
@@ -10596,8 +10542,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -10617,13 +10562,6 @@
           "invoice_id",
           "reverses_entry_id",
           "created_at"
-        ]
-      },
-      "CounterpartyKind": {
-        "type": "string",
-        "enum": [
-          "person",
-          "org"
         ]
       },
       "LedgerEntryCreate": {
@@ -10703,8 +10641,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -10714,8 +10651,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -10767,6 +10703,14 @@
           }
         }
       },
+      "BankTransactionStatus": {
+        "type": "string",
+        "enum": [
+          "unmatched",
+          "matched",
+          "ignored"
+        ]
+      },
       "BankTransaction": {
         "type": "object",
         "properties": {
@@ -10812,8 +10756,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -10823,8 +10766,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -10834,8 +10776,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -10845,8 +10786,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -10868,14 +10808,6 @@
           "created_at",
           "updated_at",
           "deleted_at"
-        ]
-      },
-      "BankTransactionStatus": {
-        "type": "string",
-        "enum": [
-          "unmatched",
-          "matched",
-          "ignored"
         ]
       },
       "BankTransactionCreate": {
@@ -10907,27 +10839,6 @@
           "amount_cents"
         ]
       },
-      "BankTransactionImport": {
-        "type": "object",
-        "properties": {
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BankTransactionImportRow"
-            },
-            "minItems": 1,
-            "maxItems": 1000
-          }
-        },
-        "required": [
-          "club_id",
-          "rows"
-        ]
-      },
       "BankTransactionImportRow": {
         "type": "object",
         "properties": {
@@ -10950,6 +10861,27 @@
         "required": [
           "booked_on",
           "amount_cents"
+        ]
+      },
+      "BankTransactionImport": {
+        "type": "object",
+        "properties": {
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankTransactionImportRow"
+            },
+            "minItems": 1,
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "club_id",
+          "rows"
         ]
       },
       "BankTransactionMatch": {
@@ -11137,8 +11069,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -11148,8 +11079,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -11159,8 +11089,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -11237,30 +11166,6 @@
           }
         }
       },
-      "MemberFeeSummary": {
-        "type": "object",
-        "properties": {
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "by_period": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberFeeSummaryBucket"
-            }
-          },
-          "total_annual_cents": {
-            "type": "integer",
-            "nullable": true
-          }
-        },
-        "required": [
-          "club_id",
-          "by_period",
-          "total_annual_cents"
-        ]
-      },
       "MemberFeeSummaryBucket": {
         "type": "object",
         "properties": {
@@ -11285,6 +11190,30 @@
           "count",
           "amount_cents",
           "annual_cents"
+        ]
+      },
+      "MemberFeeSummary": {
+        "type": "object",
+        "properties": {
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "by_period": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberFeeSummaryBucket"
+            }
+          },
+          "total_annual_cents": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "club_id",
+          "by_period",
+          "total_annual_cents"
         ]
       },
       "MemberFeeCreate": {
@@ -11345,6 +11274,13 @@
           }
         }
       },
+      "FamilyDiscountKind": {
+        "type": "string",
+        "enum": [
+          "percent",
+          "fixed"
+        ]
+      },
       "FamilyDiscount": {
         "type": "object",
         "properties": {
@@ -11379,8 +11315,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -11390,8 +11325,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -11401,8 +11335,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -11421,13 +11354,6 @@
           "created_at",
           "updated_at",
           "deleted_at"
-        ]
-      },
-      "FamilyDiscountKind": {
-        "type": "string",
-        "enum": [
-          "percent",
-          "fixed"
         ]
       },
       "FamilyDiscountCreate": {
@@ -11516,7 +11442,14 @@
             "format": "date"
           },
           "status": {
-            "$ref": "#/components/schemas/SepaMandateStatus"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SepaMandateStatus"
+              },
+              {
+                "default": "active"
+              }
+            ]
           }
         },
         "required": [
@@ -11592,8 +11525,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "nullable": true
@@ -11672,8 +11604,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           },
@@ -11683,8 +11614,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -11702,6 +11632,60 @@
           "active",
           "created_at",
           "updated_at"
+        ]
+      },
+      "DunningAction": {
+        "type": "object",
+        "properties": {
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount_cents": {
+            "type": "integer"
+          },
+          "days_overdue": {
+            "type": "integer"
+          },
+          "current_level": {
+            "type": "integer"
+          },
+          "proposed_stage": {
+            "type": "integer"
+          },
+          "proposed_level": {
+            "type": "integer"
+          },
+          "escalation": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "pending_approval",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "invoice_id",
+          "number",
+          "member_id",
+          "amount_cents",
+          "days_overdue",
+          "current_level",
+          "proposed_stage",
+          "proposed_level",
+          "escalation",
+          "action"
         ]
       },
       "DunningRunResult": {
@@ -11762,60 +11746,6 @@
           "summary"
         ]
       },
-      "DunningAction": {
-        "type": "object",
-        "properties": {
-          "invoice_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "number": {
-            "type": "string"
-          },
-          "member_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "amount_cents": {
-            "type": "integer"
-          },
-          "days_overdue": {
-            "type": "integer"
-          },
-          "current_level": {
-            "type": "integer"
-          },
-          "proposed_stage": {
-            "type": "integer"
-          },
-          "proposed_level": {
-            "type": "integer"
-          },
-          "escalation": {
-            "type": "boolean"
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "auto",
-              "pending_approval",
-              "none"
-            ]
-          }
-        },
-        "required": [
-          "invoice_id",
-          "number",
-          "member_id",
-          "amount_cents",
-          "days_overdue",
-          "current_level",
-          "proposed_stage",
-          "proposed_level",
-          "escalation",
-          "action"
-        ]
-      },
       "DunningRunRequest": {
         "type": "object",
         "properties": {
@@ -11828,44 +11758,6 @@
             "format": "date"
           }
         }
-      },
-      "DunningApplyResult": {
-        "type": "object",
-        "properties": {
-          "club_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "to_stage": {
-            "type": "integer"
-          },
-          "action": {
-            "$ref": "#/components/schemas/DunningLogAction"
-          },
-          "applied": {
-            "type": "integer"
-          },
-          "skipped": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DunningSkip"
-            }
-          },
-          "log": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DunningLogEntry"
-            }
-          }
-        },
-        "required": [
-          "club_id",
-          "to_stage",
-          "action",
-          "applied",
-          "skipped",
-          "log"
-        ]
       },
       "DunningLogAction": {
         "type": "string",
@@ -11940,8 +11832,7 @@
                 "type": "string"
               },
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               }
             ]
           }
@@ -11958,6 +11849,44 @@
           "fee_cents",
           "interest_cents",
           "created_at"
+        ]
+      },
+      "DunningApplyResult": {
+        "type": "object",
+        "properties": {
+          "club_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "to_stage": {
+            "type": "integer"
+          },
+          "action": {
+            "$ref": "#/components/schemas/DunningLogAction"
+          },
+          "applied": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DunningSkip"
+            }
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DunningLogEntry"
+            }
+          }
+        },
+        "required": [
+          "club_id",
+          "to_stage",
+          "action",
+          "applied",
+          "skipped",
+          "log"
         ]
       },
       "DunningApplyRequest": {
@@ -13262,10 +13191,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -13548,10 +13474,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -13742,10 +13665,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -13851,10 +13771,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -15015,10 +14932,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -16015,10 +15929,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -16214,10 +16125,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -16228,10 +16136,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -16337,10 +16242,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -16434,10 +16336,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -16647,10 +16546,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -21575,6 +21471,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Clear the web session cookie",
+        "description": "Unauthenticated. Clears the httpOnly session cookie set by login. Native clients (bearer) simply discard their token. Always returns 200.",
+        "responses": {
+          "200": {
+            "description": "Session cookie cleared",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
                 }
               }
             }
@@ -29758,10 +29675,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -29859,10 +29773,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -30280,10 +30191,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -30370,10 +30278,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -30546,10 +30451,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -30646,10 +30548,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -30735,10 +30634,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -31293,10 +31189,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -31634,10 +31527,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -31734,10 +31624,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -31998,10 +31885,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }
@@ -33277,10 +33161,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {},
-                  "additionalProperties": {
-                    "nullable": true
-                  }
+                  "properties": {}
                 }
               }
             }

@@ -1,6 +1,5 @@
 import { ApiError } from "@/lib/api/generated";
 import type { Club as WireClub, Routine as WireRoutine } from "@/lib/api/generated";
-import { readSession } from "@/lib/auth/storage";
 import type { MediaUploadResult } from "@/lib/types";
 import { API_BASE_URL } from "../config";
 import { ClubProRequiredError } from "../errors";
@@ -8,15 +7,25 @@ import { ClubProRequiredError } from "../errors";
 /**
  * Geteilte Fetch-Helfer für die NICHT im OpenAPI-Contract enthaltenen
  * Media-Routen (POST /media/upload, GET /media/{key}, DELETE /me/photo).
- * Diese laufen als roher fetch mit Bearer-Header aus der Dev-Auth-Session —
- * genutzt von Galerie/Dokumenten (Batch 5), Chat-Bild (Batch 4) und dem
+ * Genutzt von Galerie/Dokumenten (Batch 5), Chat-Bild (Batch 4) und dem
  * Profilfoto-Entfernen (Me).
+ *
+ * AUTH: Die Web-Session liegt NICHT mehr als Token im JS (XSS-Haertung), sondern
+ * im httpOnly-Cookie rsm_session. Jeder Roh-Fetch an die API muss deshalb das
+ * Cookie mitschicken — dafuer `rawApiFetch` (credentials: "include") statt des
+ * nackten fetch. Ein Authorization-Header wird nicht mehr gesetzt; `authHeaders`
+ * bleibt als leeres Objekt erhalten, damit bestehende Aufrufstellen weiter
+ * kompilieren.
  */
 
-/** Bearer-Header aus der Dev-Auth-Session (leer, wenn nicht angemeldet). */
+/** Roh-Fetch an die API, der den httpOnly-Session-Cookie mitschickt. */
+export function rawApiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(url, { ...init, credentials: "include" });
+}
+
+/** Historisch: Bearer-Header. Heute leer — die Session traegt der Cookie. */
 export function authHeaders(): Record<string, string> {
-  const token = readSession()?.token;
-  return token ? { authorization: `Bearer ${token}` } : {};
+  return {};
 }
 
 /** Fehler einer nicht-typisierten Media-Antwort: 402 → PRO-Hinweis, sonst ApiError. */
@@ -63,7 +72,7 @@ export async function uploadMedia(
   const form = new FormData();
   form.set("club_id", clubId);
   form.set("file", file);
-  const res = await fetch(`${API_BASE_URL}/media/upload`, {
+  const res = await rawApiFetch(`${API_BASE_URL}/media/upload`, {
     method: "POST",
     headers: { ...authHeaders() },
     body: form,
@@ -104,7 +113,7 @@ export async function attachRoutineMedia(
 ): Promise<WireRoutine> {
   const form = new FormData();
   form.set("file", file);
-  const res = await fetch(`${API_BASE_URL}/routines/${encodeURIComponent(routineId)}/${kind}`, {
+  const res = await rawApiFetch(`${API_BASE_URL}/routines/${encodeURIComponent(routineId)}/${kind}`, {
     method: "POST",
     headers: { ...authHeaders() },
     body: form,
@@ -123,7 +132,7 @@ export async function attachRoutineMedia(
 export async function uploadClubLogo(clubId: string, file: File): Promise<WireClub> {
   const form = new FormData();
   form.set("file", file);
-  const res = await fetch(`${API_BASE_URL}/clubs/${encodeURIComponent(clubId)}/logo`, {
+  const res = await rawApiFetch(`${API_BASE_URL}/clubs/${encodeURIComponent(clubId)}/logo`, {
     method: "POST",
     headers: { ...authHeaders() },
     body: form,
@@ -134,7 +143,7 @@ export async function uploadClubLogo(clubId: string, file: File): Promise<WireCl
 
 /** Vereinslogo entfernen — DELETE /clubs/{id}/logo (nicht im Contract). */
 export async function deleteClubLogo(clubId: string): Promise<WireClub> {
-  const res = await fetch(`${API_BASE_URL}/clubs/${encodeURIComponent(clubId)}/logo`, {
+  const res = await rawApiFetch(`${API_BASE_URL}/clubs/${encodeURIComponent(clubId)}/logo`, {
     method: "DELETE",
     headers: { ...authHeaders() },
   });
@@ -148,7 +157,7 @@ export async function detachRoutineMedia(
   kind: "audio" | "image",
   feature: string,
 ): Promise<WireRoutine> {
-  const res = await fetch(`${API_BASE_URL}/routines/${encodeURIComponent(routineId)}/${kind}`, {
+  const res = await rawApiFetch(`${API_BASE_URL}/routines/${encodeURIComponent(routineId)}/${kind}`, {
     method: "DELETE",
     headers: { ...authHeaders() },
   });

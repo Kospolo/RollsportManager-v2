@@ -1206,6 +1206,16 @@ export class ApiClient {
   }
 
   /**
+   * Clear the web session cookie
+   * Unauthenticated. Clears the httpOnly session cookie set by login. Native clients (bearer) simply discard their token. Always returns 200.
+   * 
+   * `POST /auth/logout`
+   */
+  async postAuthLogout(options?: RequestOptions): Promise<M.OkResponse> {
+    return this.request<M.OkResponse>("POST", "/auth/logout", { auth: false, options });
+  }
+
+  /**
    * List tasks of a club (open first, then by due date)
    * 
    * `GET /tasks`

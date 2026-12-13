@@ -7,9 +7,9 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
 import type { AuthEnv } from './middleware/auth.js';
 import { requireAuth } from './middleware/auth.js';
+import { isWebOriginAllowed } from './lib/web-origins.js';
 import { operatorAccess } from './middleware/operator-access.js';
 import { onError, onNotFound, requestId } from './middleware/error.js';
-import { getConfig } from './config.js';
 import { healthRouter } from './routes/health.js';
 import { createDevLoginRouter } from './routes/dev-login.js';
 import { clubsRouter } from './routes/clubs.js';
@@ -108,6 +108,7 @@ const PUBLIC_PATHS = new Set([
   '/webhooks/revenuecat',
   '/dev/login',
   '/auth/login',
+  '/auth/logout',
   '/auth/register',
   '/auth/password-reset/request',
   '/auth/password-reset/confirm',
@@ -129,31 +130,17 @@ const PUBLIC_PREFIXES = ['/public/'];
  *     (Sub-)Domains nicht. Meldet sich jemand ueber rollsportmanager.de/login
  *     an (die Landing verlinkt relativ dorthin), waere sein Origin sonst nicht
  *     erlaubt → „Failed to fetch". Alles andere: KEIN Header → geblockt.
- * Die origin-Funktion liest die Config pro Request; ein leerer Rueckgabewert
- * setzt keinen Access-Control-Allow-Origin.
+ * Die origin-Funktion (isWebOriginAllowed, lib/web-origins.ts — dieselbe Quelle,
+ * die der Cookie-Auth-Pfad in middleware/auth.ts prueft) liest die Config pro
+ * Request; ein leerer Rueckgabewert setzt keinen Access-Control-Allow-Origin.
+ * credentials: true ist noetig, damit der Browser den httpOnly-Session-Cookie
+ * cross-origin an die API sendet (Access-Control-Allow-Credentials: true). Das
+ * geht nur mit einem GESPIEGELTEN Origin, nie mit '*' — genau das tut die
+ * origin-Funktion.
  */
-function allowedWebOrigins(appBaseUrl: string): Set<string> {
-  const set = new Set<string>();
-  if (!appBaseUrl) return set;
-  set.add(appBaseUrl);
-  try {
-    const u = new URL(appBaseUrl);
-    // apex = fuehrendes "app." entfernen (app.rollsportmanager.de → rollsportmanager.de)
-    const apex = u.host.replace(/^app\./, '');
-    set.add(`${u.protocol}//${apex}`);
-    set.add(`${u.protocol}//www.${apex}`);
-  } catch {
-    /* appBaseUrl ist keine gueltige URL → nur der exakte Wert bleibt erlaubt. */
-  }
-  return set;
-}
-
 const appCors = cors({
-  origin: (origin) => {
-    const { auth, appBaseUrl } = getConfig();
-    if (auth.mode === 'dev') return origin === 'http://localhost:3021' ? origin : '';
-    return origin !== '' && allowedWebOrigins(appBaseUrl).has(origin) ? origin : '';
-  },
+  origin: (origin) => (isWebOriginAllowed(origin) ? origin : ''),
+  credentials: true,
   allowHeaders: ['authorization', 'content-type', 'x-request-id'],
   allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   exposeHeaders: ['x-request-id'],

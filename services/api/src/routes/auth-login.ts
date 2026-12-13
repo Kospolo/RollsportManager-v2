@@ -30,6 +30,7 @@ import { withServiceRole } from '../db.js';
 import { clientIp, enforceRateLimits } from '../lib/rate-limit.js';
 import { verifyPassword, hashPassword, DUMMY_PASSWORD_HASH } from '../lib/password.js';
 import { signAccessToken } from '../lib/token.js';
+import { setSessionCookie, clearSessionCookie } from '../lib/session-cookie.js';
 import { isPlatformAdmin } from '../lib/guards.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { sendMail } from '../lib/mailer.js';
@@ -151,6 +152,8 @@ authLoginRouter.openapi(
     if (auth.audience !== '') jwt.setAudience(auth.audience);
     const token = await jwt.sign(new TextEncoder().encode(auth.jwtSecret));
 
+    // Web-Session zusaetzlich als httpOnly-Cookie (Body-Token bleibt fuer iOS/curl).
+    setSessionCookie(c, token, TOKEN_TTL_SECONDS);
     return c.json(
       {
         token_type: 'Bearer' as const,
@@ -212,6 +215,7 @@ authLoginRouter.openapi(
     // wiederholtes Refreshen. club_roles werden ohnehin frisch rekonstruiert.
     const platformAdmin = user.is_platform_admin === true;
     const token = await signAccessToken(user.id, platformAdmin);
+    setSessionCookie(c, token, TOKEN_TTL_SECONDS);
     return c.json(
       {
         token_type: 'Bearer' as const,
@@ -326,6 +330,7 @@ authLoginRouter.openapi(
     if (auth.audience !== '') jwt.setAudience(auth.audience);
     const token = await jwt.sign(new TextEncoder().encode(auth.jwtSecret));
 
+    setSessionCookie(c, token, TOKEN_TTL_SECONDS);
     return c.json(
       {
         token_type: 'Bearer' as const,
@@ -470,6 +475,33 @@ authLoginRouter.openapi(
     if (!ok) {
       throw problem(400, 'Bad Request', 'Ungültiger oder abgelaufener Link. / Invalid or expired link.');
     }
+    return c.json({ ok: true as const }, 200);
+  },
+);
+
+// ---------------------------------------------------------------------------
+// POST /auth/logout — den Web-Session-Cookie loeschen.
+//
+// Oeffentlich (PUBLIC_PATHS): auch ein bereits abgelaufener/ungueltiger Cookie
+// soll sich abmelden lassen, ohne vorher requireAuth zu bestehen. Betrifft NUR
+// den Cookie — der Bearer-Token (iOS/macOS) lebt im Client und wird dort
+// verworfen. Immer 200, damit "abmelden" nie fehlschlaegt.
+// ---------------------------------------------------------------------------
+authLoginRouter.openapi(
+  createRoute({
+    method: 'post',
+    path: '/auth/logout',
+    tags: ['auth'],
+    summary: 'Clear the web session cookie',
+    description:
+      'Unauthenticated. Clears the httpOnly session cookie set by login. Native clients (bearer) ' +
+      'simply discard their token. Always returns 200.',
+    responses: {
+      200: jsonContent(okSchema, 'Session cookie cleared'),
+    },
+  }),
+  async (c) => {
+    clearSessionCookie(c);
     return c.json({ ok: true as const }, 200);
   },
 );

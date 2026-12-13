@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/api/generated";
-import { readSession } from "@/lib/auth/storage";
+import { rawApiFetch } from "./media-fetch";
 import type { FinanceExport } from "@/lib/types";
 import type { DataRepository } from "../types";
 import { API_BASE_URL } from "../config";
@@ -54,15 +54,12 @@ function filenameFromDisposition(disposition: string | null, fallback: string): 
 }
 
 /**
- * Nicht-typisierten Export mit Bearer-Token holen und als Download aufbereiten.
+ * Nicht-typisierten Export holen (Cookie-Auth) und als Download aufbereiten.
  * Non-2xx → ApiError (403 = keine Finanzrolle). Der Dateiname steht im
  * Content-Disposition-Header; contentType i. d. R. text/csv;charset=utf-8.
  */
 async function fetchExport(path: string, fallbackName: string): Promise<FinanceExport> {
-  const token = readSession()?.token ?? null;
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const res = await rawApiFetch(`${API_BASE_URL}${path}`);
   if (!res.ok) throw new ApiError(res.status, null, `export_failed_${res.status}`);
   const blob = await res.blob();
   return {

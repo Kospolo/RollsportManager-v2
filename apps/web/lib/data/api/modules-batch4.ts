@@ -11,7 +11,7 @@ import {
   mapCheckin,
   mapRegionalEvent,
 } from "./mappers-batch4";
-import { authHeaders, mediaKeyUrl, uploadMedia } from "./media-fetch";
+import { authHeaders, mediaKeyUrl, rawApiFetch, uploadMedia } from "./media-fetch";
 
 /**
  * API-Implementierung der Batch-4-Module (Chat, Check-in, überregionale
@@ -61,7 +61,7 @@ export const moduleApiRepositoryBatch4: ModuleMethods = {
     // der RLS — hier wird nur geholt und gemappt.
     const url = new URL(`${API_BASE_URL.replace(/\/+$/, "")}/chat/recipients`);
     url.searchParams.set("club_id", activeClubId());
-    const res = await fetch(url, { headers: { ...authHeaders() } });
+    const res = await rawApiFetch(url.toString(), { headers: { ...authHeaders() } });
     if (!res.ok) {
       let problem: M.Problem | null = null;
       try {

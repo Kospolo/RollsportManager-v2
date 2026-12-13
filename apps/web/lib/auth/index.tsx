@@ -23,9 +23,11 @@ import {
 /**
  * Dev-Auth des Portals — NUR ENTWICKLUNG (api-Modus, lokaler Dev-Stack).
  *
- * AuthProvider + useAuth() spiegeln die localStorage-Session (rsm.dev.auth).
- * signIn(persona) ruft POST {API}/dev/login auf und speichert Token+Profil;
- * signOut() löscht die Session. Im mock-Modus wird der Status ignoriert —
+ * AuthProvider + useAuth() spiegeln die localStorage-Session (rsm.dev.auth —
+ * jetzt NUR noch Profil+Ablauf, kein Token: die Sitzung traegt der httpOnly-
+ * Cookie rsm_session). signIn(persona) ruft POST {API}/dev/login auf (setzt das
+ * Cookie) und speichert das Profil; signOut() loescht Cookie (POST /auth/logout)
+ * und lokales Profil. Im mock-Modus wird der Status ignoriert —
  * AuthGate lässt dort immer durch und die Shell fällt auf die Demo-Persona
  * (Sandra Vogel) zurück.
  */
@@ -61,6 +63,8 @@ export async function devLogin(persona: DevPersonaKey): Promise<AuthSession> {
   try {
     res = await fetch(`${API_BASE_URL}/dev/login`, {
       method: "POST",
+      // credentials: der Server setzt die Sitzung als httpOnly-Cookie.
+      credentials: "include",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ persona }),
     });
@@ -73,12 +77,21 @@ export async function devLogin(persona: DevPersonaKey): Promise<AuthSession> {
   const body = (await res.json()) as DevLoginResponse;
   const session: AuthSession = {
     persona: body.persona,
-    token: body.access_token,
     expiresAt: Date.now() + body.expires_in * 1000,
     profile: body.profile,
   };
   writeSession(session);
   return session;
+}
+
+/** POST /auth/logout — loescht den httpOnly-Session-Cookie (best effort). */
+async function serverLogout(): Promise<void> {
+  if (DATA_SOURCE !== "api") return;
+  try {
+    await fetch(`${API_BASE_URL}/auth/logout`, { method: "POST", credentials: "include" });
+  } catch {
+    /* Netzfehler darf das lokale Abmelden nicht blockieren. */
+  }
 }
 
 type AuthContextValue = {
@@ -111,7 +124,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     snapshot === LOADING ? "loading" : session ? "authenticated" : "anonymous";
 
   const signIn = useCallback((persona: DevPersonaKey) => devLogin(persona), []);
-  const signOut = useCallback(() => clearSession(), []);
+  const signOut = useCallback(() => {
+    // Cookie serverseitig loeschen (best effort), lokales Profil sofort raus.
+    void serverLogout();
+    clearSession();
+  }, []);
 
   const value = useMemo(
     () => ({ status, session, signIn, signOut }),

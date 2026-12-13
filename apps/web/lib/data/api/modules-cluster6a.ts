@@ -1,6 +1,6 @@
 import { ApiError } from "@/lib/api/generated";
 import type { ChildCreated, UploadMyPhotoResult } from "@/lib/types";
-import { readSession } from "@/lib/auth/storage";
+import { authHeaders, rawApiFetch } from "./media-fetch";
 import { API_BASE_URL } from "../config";
 import type { Cluster6aRepository } from "../inputs-cluster6a";
 import { activeClubId, apiClient } from "./client";
@@ -17,12 +17,6 @@ import { mapBudget, mapBudgetReport, mapWaitlistEntry } from "./mappers-cluster6
  * per RLS (Mitglied = eigene, Trainer+ = ganze Queue), Budget = can_manage_finance,
  * Familie = eigenes Kind (Selfservice) ODER is_club_admin.
  */
-
-/** Bearer-Header aus der Dev-Auth-Session (leer, wenn nicht angemeldet). */
-function authHeaders(): Record<string, string> {
-  const token = readSession()?.token;
-  return token ? { authorization: `Bearer ${token}` } : {};
-}
 
 export const moduleApiRepositoryCluster6a: Cluster6aRepository = {
   /* ---------- Familie ---------- */
@@ -122,7 +116,7 @@ export const moduleApiRepositoryCluster6a: Cluster6aRepository = {
     // Feldname 'file' wie serverseitig erwartet; KEIN content-type setzen —
     // der Browser setzt multipart/form-data inkl. boundary selbst.
     form.set("file", file);
-    const res = await fetch(`${API_BASE_URL}/me/photo`, {
+    const res = await rawApiFetch(`${API_BASE_URL}/me/photo`, {
       method: "POST",
       headers: { ...authHeaders() },
       body: form,

@@ -66,6 +66,9 @@ const BODYLESS_MUTATIONS = new Set([
   // Token-Erneuerung: identifiziert die Person am (auch veralteten) Bearer-Token,
   // baut die Claims frisch aus der DB — es gibt nichts im Rumpf zu uebergeben.
   "POST /auth/refresh",
+  // Abmelden: loescht nur den httpOnly-Session-Cookie. Keine Nutzlast — die
+  // Aktion ist vollstaendig „diese Sitzung beenden" (routes/auth-login.ts).
+  "POST /auth/logout",
 ]);
 /** Routes that are public by design (no bearerAuth). */
 const PUBLIC_ROUTES = new Set([
@@ -90,6 +93,9 @@ const PUBLIC_ROUTES = new Set([
   // Self-service account registration. Also token-issuing, so no token needed
   // (routes/auth-login.ts).
   "POST /auth/register",
+  // Logout: clears the httpOnly session cookie. Must work even for an expired
+  // or missing session, so it is public by design (routes/auth-login.ts).
+  "POST /auth/logout",
   // Password reset: request a link + confirm a new password. Both must be
   // reachable without a token (routes/auth-login.ts).
   "POST /auth/password-reset/request",

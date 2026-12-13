@@ -19,8 +19,9 @@ import {
  * ### Der Ablauf nach Login/Register (identisch zur iOS-App) ###
  * Die Login-Antwort traegt KEIN club_id — das Profil kennt nur sub, E-Mail und
  * den Plattform-Claim. Deshalb:
- *   (1) Token holen + Session schreiben (writeSession), damit der Client den
- *       Bearer-Token fuer den naechsten Aufruf hat,
+ *   (1) Die eigentliche Sitzung setzt der Server als httpOnly-Cookie
+ *       (Set-Cookie in der Login-Antwort, vom credentialed fetch uebernommen);
+ *       lokal schreiben wir nur das unsensible Profil (writeSession),
  *   (2) GET /me holen (RLS-scoped Mitgliedschaften, kann leer sein),
  *   (3) die erste AKTIVE Mitgliedschaft als aktiven Verein setzen
  *       (setSessionClub fuellt club_id/club_role/member_id),
@@ -47,7 +48,6 @@ function assertApiMode(): void {
  * GET /me, weil erst dort member_id und Rolle bekannt sind.
  */
 function sessionFromLogin(
-  accessToken: string,
   expiresIn: number,
   profile: { sub: string; email: string; is_platform_admin: boolean },
   displayName: string,
@@ -63,7 +63,6 @@ function sessionFromLogin(
   };
   return {
     persona: "account",
-    token: accessToken,
     expiresAt: Date.now() + expiresIn * 1000,
     profile: authProfile,
   };
@@ -105,7 +104,7 @@ async function resolveActiveClub(): Promise<void> {
 export async function authLogin(email: string, password: string): Promise<AuthSession> {
   assertApiMode();
   const res = await apiClient.postAuthLogin({ email: email.trim(), password });
-  writeSession(sessionFromLogin(res.access_token, res.expires_in, res.profile, res.profile.email));
+  writeSession(sessionFromLogin(res.expires_in, res.profile, res.profile.email));
   await resolveActiveClub();
   return readSession() as AuthSession;
 }
@@ -127,7 +126,7 @@ export async function authRegister(
     display_name: displayName.trim(),
   });
   writeSession(
-    sessionFromLogin(res.access_token, res.expires_in, res.profile, displayName.trim()),
+    sessionFromLogin(res.expires_in, res.profile, displayName.trim()),
   );
   await resolveActiveClub();
   return readSession() as AuthSession;

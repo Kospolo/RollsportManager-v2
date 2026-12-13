@@ -8,8 +8,11 @@ import { API_BASE_URL, DEV_CLUB_ID } from "../config";
  * nie von Hand ändern; bei Contract-Lücken services/api-Zod anpassen und
  * die Codegen-Pipeline laufen lassen, siehe packages/contracts/codegen/).
  *
- * Der Token kommt aus der Dev-Auth-Session (localStorage rsm.dev.auth),
- * deshalb funktioniert der api-Modus nur in Client-Komponenten.
+ * AUTH: Die Web-Session liegt im httpOnly-Cookie rsm_session (XSS-Haertung) —
+ * NICHT mehr als Token im localStorage. Jeder Request laeuft daher mit
+ * credentials: "include", damit der Browser das Cookie cross-origin an die API
+ * sendet; ein Authorization-Header wird nicht gesetzt (kein getAccessToken). Der
+ * api-Modus laeuft weiterhin nur in Client-Komponenten (localStorage-Profil).
  */
 
 /**
@@ -28,23 +31,26 @@ let refreshInFlight: Promise<boolean> | null = null;
 
 async function refreshAccessToken(): Promise<boolean> {
   const session = readSession();
-  if (!session?.token) return false;
+  if (!session) return false;
   // Parallele 403 teilen sich EINEN Refresh (kein Thundering Herd).
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
+        // Cookie traegt die Identitaet (credentials: "include"); der Server
+        // stellt frische Claims aus UND setzt das Cookie neu. Wir aktualisieren
+        // nur den lokalen Ablauf — der Token selbst liegt nicht mehr im JS.
         const res = await globalThis.fetch(`${API_BASE_URL}/auth/refresh`, {
           method: "POST",
-          headers: { authorization: `Bearer ${session.token}`, "content-type": "application/json" },
+          credentials: "include",
+          headers: { "content-type": "application/json" },
         });
         if (!res.ok) return false;
-        const body = (await res.json()) as { access_token: string; expires_in: number };
+        const body = (await res.json()) as { expires_in: number };
         const current = readSession();
         if (!current) return false;
-        // Nur Token + Ablauf tauschen — aktiver Verein/Profil bleiben erhalten.
+        // Nur den Ablauf nachziehen — aktiver Verein/Profil bleiben erhalten.
         writeSession({
           ...current,
-          token: body.access_token,
           expiresAt: Date.now() + body.expires_in * 1000,
         });
         return true;
@@ -59,7 +65,8 @@ async function refreshAccessToken(): Promise<boolean> {
 }
 
 const healingFetch: typeof fetch = async (input, init) => {
-  const res = await globalThis.fetch(input, init);
+  // Jeder Request schickt das httpOnly-Session-Cookie mit.
+  const res = await globalThis.fetch(input, { ...init, credentials: "include" });
   // Nur den Stale-Token-403 heilen, und nur einmal (Marker verhindert Schleife).
   if (res.status !== 403) return res;
   const headers = new Headers(init?.headers);
@@ -74,15 +81,13 @@ const healingFetch: typeof fetch = async (input, init) => {
   if (!isStale) return res;
   const ok = await refreshAccessToken();
   if (!ok) return res;
-  const token = readSession()?.token;
+  // Nach dem Refresh traegt das frische Cookie die neuen Claims — erneut mit Cookie.
   headers.set(RETRY_MARKER, "1");
-  if (token) headers.set("authorization", `Bearer ${token}`);
-  return globalThis.fetch(input, { ...init, headers });
+  return globalThis.fetch(input, { ...init, headers, credentials: "include" });
 };
 
 export const apiClient = new ApiClient({
   baseUrl: API_BASE_URL,
-  getAccessToken: () => readSession()?.token ?? null,
   fetch: healingFetch,
 });
 

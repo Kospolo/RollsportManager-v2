@@ -54,11 +54,16 @@ export interface AuthSession {
    * Herkunft der Session. Eine Dev-Persona (/dev/login) ODER "account" für
    * eine echte E-Mail/Passwort-Anmeldung (/auth/login, /auth/register). Der
    * Wert steuert nichts an Rechten — die kommen aus der DB; er unterscheidet
-   * nur, WOHER der Token stammt.
+   * nur, WOHER die Session stammt.
    */
   persona: DevPersonaKey | "account";
-  token: string;
-  /** Unix-Millisekunden, ab denen der Token abgelaufen ist. */
+  /**
+   * Unix-Millisekunden, ab denen die Session abgelaufen ist (nur UI-Hinweis).
+   * Der eigentliche Token liegt NICHT mehr hier, sondern im httpOnly-Cookie
+   * rsm_session (XSS-Haertung) — JS kann ihn nicht lesen. Dieses Objekt haelt
+   * nur noch die unsensible Identitaet fuer die Oberflaeche vor dem ersten
+   * API-Aufruf; die echte Sitzung ist der Cookie.
+   */
   expiresAt: number;
   profile: AuthProfile;
 }
@@ -90,7 +95,6 @@ function parseSession(raw: string): AuthSession | null {
   try {
     const parsed = JSON.parse(raw) as Partial<AuthSession>;
     if (
-      typeof parsed.token !== "string" ||
       typeof parsed.expiresAt !== "number" ||
       typeof parsed.persona !== "string" ||
       typeof parsed.profile !== "object" ||
@@ -98,9 +102,11 @@ function parseSession(raw: string): AuthSession | null {
     ) {
       return null;
     }
-    // Abgelaufene Tokens zählen als „nicht angemeldet".
+    // Abgelaufene Sitzungen zählen als „nicht angemeldet". Ein Alt-Eintrag mit
+    // `token`-Feld (vor der Cookie-Umstellung) parst weiter — das Feld wird
+    // ignoriert; der Cookie ist jetzt die Quelle der Wahrheit.
     if (parsed.expiresAt <= Date.now()) return null;
-    return parsed as AuthSession;
+    return { persona: parsed.persona, expiresAt: parsed.expiresAt, profile: parsed.profile };
   } catch {
     return null;
   }

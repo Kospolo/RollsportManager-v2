@@ -1,6 +1,6 @@
 import { ApiError } from "@/lib/api/generated";
 import type { Problem } from "@/lib/api/generated/types";
-import { readSession } from "@/lib/auth/storage";
+import { rawApiFetch } from "./media-fetch";
 import { API_BASE_URL } from "../config";
 import type {
   ClubModuleState,
@@ -106,12 +106,10 @@ function mapState(m: ClubModuleStateWire): ClubModuleState {
 
 /** Übergangs-fetch — siehe Kopf. Verhält sich nach aussen wie der Generat-Client. */
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = readSession()?.token ?? null;
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await rawApiFetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       "content-type": "application/json",
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
       ...(init?.headers ?? {}),
     },
   });

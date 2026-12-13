@@ -2,7 +2,7 @@ import { API_BASE_URL } from "../config";
 import type { DataRepository } from "../types";
 import { activeClubId, apiClient } from "./client";
 import { deriveEntitlement, mapDocument, mapGalleryItem, mapPhotoTag } from "./mappers-batch5";
-import { authHeaders, mediaError, proGuard, uploadMedia } from "./media-fetch";
+import { authHeaders, mediaError, proGuard, rawApiFetch, uploadMedia } from "./media-fetch";
 
 /**
  * API-Implementierung der Batch-5-Module (Galerie, Dokumente, Entitlement).
@@ -129,7 +129,7 @@ export const moduleApiRepositoryBatch5: ModuleMethods = {
 
   /* ---------- Media-Serving (auth-geschützt → Object-URL) ---------- */
   async loadMediaUrl(storageKey) {
-    const res = await fetch(`${API_BASE_URL}/media/${encodeURIComponent(storageKey)}`, {
+    const res = await rawApiFetch(`${API_BASE_URL}/media/${encodeURIComponent(storageKey)}`, {
       headers: { ...authHeaders() },
     });
     if (!res.ok) throw await mediaError(res, "Medien-Abruf");
