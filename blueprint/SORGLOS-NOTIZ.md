@@ -822,6 +822,37 @@ ist eine eigene Entscheidung des Chefs.
 **iOS neu gebaut (zod4-Contracts) + installiert** auf iPhone 16 Pro Max (`00008140-001978910206801C`)
 und iPadMG (`00008112-000E60CA3E9A601E`) — NICHT Jonas-iPad. Signatur via ASC-Key (bestätigt funktionsfähig).
 
-**⚠️ Noch offen (Audit-Nachzügler, nicht kritisch):** CSP `script-src` strikt + Token → httpOnly-Cookie (web);
+**⚠️ Noch offen (Audit-Nachzügler, nicht kritisch):**
 Entitlement-Race (DB-Unique-Index); E-Mail-Verifikation; Events Edit/Delete in iOS (Feature-Entscheidung);
 Betreiber-Konsole im Mock-Default sichtbar (niedrig).
+
+---
+
+## ✅ MEILENSTEIN 2026-12-13 (2) — XSS-Härtung: httpOnly-Session-Cookie + strikte script-src-CSP LIVE
+
+**Commit `632230f` auf `main` (origin gepusht), auf Prod deployt und live verifiziert.**
+
+**Teil A — Token raus aus localStorage, rein ins httpOnly-Cookie (additiv zum Bearer):**
+- API setzt bei `login`/`refresh`/`register`/`dev-login` zusätzlich Cookie `rsm_session`
+  (`HttpOnly; SameSite=Lax; Secure; Domain=.rollsportmanager.de; Max-Age=43200` — Secure+Domain nur gehärtet).
+- `requireAuth` nimmt **Bearer ODER Cookie**; Cookie nur bei erlaubter Web-Origin → **CSRF-Abwehr**.
+  Neue öffentliche `POST /auth/logout` (Cookie `Max-Age=0`). Body-`access_token` bleibt → **iOS/macOS unberührt**.
+- Web speichert **keinen** Token mehr (nur `persona`/`expiresAt`/`profile`); alle Fetches `credentials: 'include'`.
+- CORS: `credentials: true` + gespiegelte Origin (nie `*`), zentral in `lib/web-origins.ts`.
+
+**Teil B — strikte `script-src`-CSP per Nonce (`apps/web/proxy.ts`, Next-16-Konvention):**
+- Pro Request: `default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self' 'unsafe-inline';
+  … frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests`. Kein `unsafe-eval` in Prod.
+- Nonce in Request-Header → Next nonct seine Framework-Skripte selbst; Boot-Skripte (Theme/Marke) im Layout genonct.
+- `style-src` bewusst `'unsafe-inline'` (Runtime-Theme/-Marke injiziert `<style>`) — nur `script-src` ist Zielvorgabe.
+
+**Auf Prod live verifiziert (curl gegen `127.0.0.1:3023` + Browser gegen `app.rollsportmanager.de`):**
+- Login/Register → `Set-Cookie: rsm_session=…; HttpOnly; Secure; Domain=.rollsportmanager.de; SameSite=Lax`.
+- `/clubs` **nur Cookie** + guter Origin → 200; Fremd-/fehlende Origin → 401 (CSRF); **nur Bearer** → 200 (iOS).
+- `POST /auth/logout` → `Set-Cookie … Max-Age=0`; leeres Cookie → 401. Kinderschutz-Avatar → weiter 404.
+- CSP-Header live, Nonce rotiert pro Request und stimmt mit den Inline-Boot-Skripten überein; Seite hydriert,
+  **keine CSP-Verstöße** in der Browser-Konsole. (Verifikations-Probe-Konto danach aus `auth.users` gelöscht.)
+- **iOS-Rebuild NICHT nötig:** Logout-Route ist rein additiv, Bearer-Weg unverändert.
+
+**Gates grün:** tsc (api+web), vitest 296/297 (1 = vorbestehender Dev-Login-CORS-Test), contracts inkl. swiftc,
+Docker-Build beide Images.
