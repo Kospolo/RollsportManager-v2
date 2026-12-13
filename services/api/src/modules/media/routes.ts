@@ -234,8 +234,15 @@ export function createMediaRouter(): Hono<AuthEnv> {
       select null::text as content_type from app.gallery_items
         where thumbnail_key = ${key} and deleted_at is null
       union all
+      -- ⚠️ KINDERSCHUTZ: das Profilfoto (avatar) darf — rollenunabhaengig, wie
+      -- die avatar_url-Wache gateAvatarConsent (members.ts) — NUR bei wirksamer
+      -- 'photos_internal'-Einwilligung ausgeliefert werden; Ausnahme: die Person
+      -- selbst und ihre Vormuende. Ohne diese Bedingung zoege jedes Mitglied, das
+      -- den opaken avatar_key kennt, die Bytes direkt — die Consent-Durchsetzung
+      -- in der JSON-Projektion waere dann umgehbar.
       select null::text as content_type from app.club_members
         where avatar_key = ${key} and deleted_at is null
+          and (app.has_internal_photo_consent(id) or app.can_act_for_member(id))
       union all
       select null::text as content_type from app.chat_messages
         where image_url like ${'%/media/' + key} and deleted_at is null

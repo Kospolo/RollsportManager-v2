@@ -153,9 +153,19 @@ export const operatorAccess = createMiddleware<AuthEnv>(async (c, next) => {
   // Der Body wird fuer die Zuordnung gebraucht (POST /routines traegt club_id
   // nur dort). c.req.json() cached in Hono, der Handler liest ihn danach
   // normal weiter.
+  //
+  // ⚠️ NUR bei JSON lesen: Multipart-Uploads (POST /media/upload, /me/photo,
+  // /clubs/:id/logo, /routines/:id/audio|image) haben keinen JSON-Body.
+  // c.req.json() wuerde den EINMALIGEN Body-Stream konsumieren (und werfen),
+  // sodass der nachgelagerte c.req.parseBody() im Handler ins Leere laeuft —
+  // Plattform-Admins (u.a. die superadmin-Persona) koennten dann nichts mehr
+  // hochladen. Bei Nicht-JSON bleibt body null (Zuordnung dann ohne Body-club_id).
   let body: unknown = null;
   if (!SAFE_METHODS.has(c.req.method)) {
-    body = await c.req.json().catch(() => null);
+    const contentType = c.req.header('content-type') ?? '';
+    if (contentType.toLowerCase().includes('application/json')) {
+      body = await c.req.json().catch(() => null);
+    }
   }
 
   // AB HIER ist die Betreiber-Einsicht eingeschaltet: db.ts setzt daraufhin

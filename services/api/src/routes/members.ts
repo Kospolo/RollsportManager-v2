@@ -702,9 +702,13 @@ membersRouter.openapi(
       const rows = await tx`
         update app.club_members set ${tx(body)}
         where id = ${memberId} and club_id = ${clubId} and deleted_at is null
-        returning *, app.can_act_for_member(id) as _self_or_guardian`;
+        returning *, app.can_act_for_member(id) as _self_or_guardian,
+                  app.has_internal_photo_consent(id) as _photo_consent`;
       if (rows.length === 0) throw problem(404, 'Not Found', 'Membership not found');
-      return withAvatar({ ...rows[0], team_ids: await teamIdsOf(tx, memberId) });
+      // Foto-Einwilligungs-Wache (Kinderschutz) auch auf dieser Verwaltungs-
+      // Antwort: ohne sie leakt die PATCH-Antwort avatar_url (= /media/{key})
+      // eines nicht einwilligenden Kindes an jeden can_manage_members-Betrachter.
+      return gateAvatarConsent(withAvatar({ ...rows[0], team_ids: await teamIdsOf(tx, memberId) }));
     });
 
     // Selbst-Profil-Projektion wie im Roster: ein treasurer (can_manage_members,
@@ -848,8 +852,10 @@ membersRouter.openapi(
       // Impersonated UPDATE: protect_club_membership fires as defense in depth.
       const rows = await tx`
         update app.club_members set role = ${newRole}
-        where id = ${memberId} returning *, app.can_act_for_member(id) as _self_or_guardian`;
-      return withAvatar({ ...rows[0], team_ids: await teamIdsOf(tx, memberId) });
+        where id = ${memberId} returning *, app.can_act_for_member(id) as _self_or_guardian,
+                  app.has_internal_photo_consent(id) as _photo_consent`;
+      // Foto-Einwilligungs-Wache (Kinderschutz), s. Stammdaten-PATCH oben.
+      return gateAvatarConsent(withAvatar({ ...rows[0], team_ids: await teamIdsOf(tx, memberId) }));
     });
 
     // Rollenwechsel ist ein owner/admin-Recht — beide sind ohnehin
