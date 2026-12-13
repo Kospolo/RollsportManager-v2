@@ -162,7 +162,7 @@ export interface PlatformSystemHealth {
 /** Antwort von GET /platform/system (App-Version, Auth-Modus, DB, Migrationen). */
 export interface PlatformSystemInfo {
   appVersion: string;
-  authMode: "dev" | "prod";
+  authMode: "dev" | "selfhosted" | "prod";
   db: PlatformSystemDb;
   migrations: PlatformSystemMigrations;
   health: PlatformSystemHealth;

@@ -476,6 +476,7 @@ public enum PlatformSystemHealthStatus: String, Codable, CaseIterable, Sendable,
 /// Inline enum of PlatformSystem.auth_mode (hoisted by codegen).
 public enum PlatformSystemAuthMode: String, Codable, CaseIterable, Sendable, Equatable {
     case dev = "dev"
+    case selfhosted = "selfhosted"
     case prod = "prod"
 }
 

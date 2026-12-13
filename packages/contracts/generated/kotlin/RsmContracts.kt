@@ -505,6 +505,7 @@ enum class PlatformSystemHealthStatus {
 @Serializable
 enum class PlatformSystemAuthMode {
     @SerialName("dev") DEV,
+    @SerialName("selfhosted") SELFHOSTED,
     @SerialName("prod") PROD;
 }
 

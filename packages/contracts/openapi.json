@@ -5313,6 +5313,7 @@
             "type": "string",
             "enum": [
               "dev",
+              "selfhosted",
               "prod"
             ]
           },

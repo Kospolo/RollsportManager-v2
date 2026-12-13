@@ -158,8 +158,12 @@ function InstanceCard({ info, locale }: { info: PlatformSystemInfo; locale: Loca
           </span>
         </InfoItem>
         <InfoItem label={t("authMode")}>
-          <Badge tone={info.authMode === "prod" ? "success" : "warn"}>
-            {info.authMode === "prod" ? t("authProd") : t("authDev")}
+          <Badge tone={info.authMode === "dev" ? "warn" : "success"}>
+            {info.authMode === "dev"
+              ? t("authDev")
+              : info.authMode === "selfhosted"
+                ? t("authSelfhosted")
+                : t("authProd")}
           </Badge>
         </InfoItem>
         <InfoItem label={t("health")}>

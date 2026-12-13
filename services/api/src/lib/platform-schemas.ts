@@ -147,7 +147,10 @@ export const platformProductPatchSchema = z
 export const platformSystemSchema = z
   .object({
     app_version: z.string(),
-    auth_mode: z.enum(['dev', 'prod']),
+    // Muss ALLE drei Modi aus config.ts abdecken — 'selfhosted' ist der Prod-
+    // Modus dieses Stacks; fehlte hier und liess GET /platform/system mit einem
+    // ZodError (500) crashen, sodass der System-Tab nicht lud.
+    auth_mode: z.enum(['dev', 'selfhosted', 'prod']),
     db: z
       .object({
         clubs: z.coerce.number().int(),

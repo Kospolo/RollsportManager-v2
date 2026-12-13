@@ -1210,7 +1210,7 @@ export interface PlatformSystemHealth {
 
 export interface PlatformSystem {
   "app_version": string;
-  "auth_mode": "dev" | "prod";
+  "auth_mode": "dev" | "selfhosted" | "prod";
   "db": PlatformSystemDb;
   "migrations": PlatformSystemMigrations;
   "health": PlatformSystemHealth;
