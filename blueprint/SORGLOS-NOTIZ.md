@@ -823,8 +823,9 @@ ist eine eigene Entscheidung des Chefs.
 und iPadMG (`00008112-000E60CA3E9A601E`) — NICHT Jonas-iPad. Signatur via ASC-Key (bestätigt funktionsfähig).
 
 **⚠️ Noch offen (Audit-Nachzügler, nicht kritisch):**
-Entitlement-Race (DB-Unique-Index); E-Mail-Verifikation; Events Edit/Delete in iOS (Feature-Entscheidung);
+E-Mail-Verifikation; Events Edit/Delete in iOS (Feature-Entscheidung);
 Betreiber-Konsole im Mock-Default sichtbar (niedrig).
+(Entitlement-Race ERLEDIGT → Meilenstein 2026-12-13 (3) unten.)
 
 ---
 
@@ -856,3 +857,38 @@ Betreiber-Konsole im Mock-Default sichtbar (niedrig).
 
 **Gates grün:** tsc (api+web), vitest 296/297 (1 = vorbestehender Dev-Login-CORS-Test), contracts inkl. swiftc,
 Docker-Build beide Images.
+
+---
+
+## ✅ MEILENSTEIN 2026-12-13 (3) — Entitlement-Race strukturell geschlossen (Unique-Index + ON-CONFLICT) LIVE
+
+**Commit `e740446` auf `main` (origin gepusht), auf Prod deployt und live verifiziert.**
+
+**Problem:** `applyEntitlementChange()` (der EINZIGE Lizenz-Schreiber) arbeitete per Lesen-dann-Schreiben
+ohne Sperre. Zwei gleichzeitige Ereignisse fürs selbe Subjekt (z. B. Stripe `checkout.session.completed` +
+`customer.subscription.created`, je eigene Transaktion) lasen beide „nichts da" → beide INSERT → **Doppelzeile**,
+Audit-Faden reißt, `getEntitlement` (order by created_at desc limit 1) maskiert die Waise.
+
+**Fix (zweiteilig):**
+- **Migration `0090_entitlements_unique.sql`:** defensives Dedupe (neueste je Schlüssel behalten) + Unique-Index
+  `entitlements_subject_entitlement_uq (subject_type, subject_id, entitlement)`; alter nicht-eindeutiger
+  `entitlements_subject_idx` entfällt (Unique-Index bedient den Prefix mit). Eine Transaktion, No-op auf sauberen Daten.
+- **Code:** `store.insertEntitlement` → `INSERT … ON CONFLICT DO NOTHING RETURNING id` (liefert boolean).
+  In `applyEntitlementChange`: Verlierer des Rennens liest die Gewinner-Zeile erneut und faltet seine Änderung
+  als **zustandsautomaten-geprüfte Transition** ein → keine Doppelzeile, **kein verlorenes Ereignis**, kein 500.
+  Konvergiert IN der Transaktion statt per Provider-Retry.
+
+**Reihenfolge beim Deploy (PFLICHT):** Migration VOR neuem API-Image (ON CONFLICT braucht den Index). So gemacht.
+
+**Auf Prod live verifiziert:**
+- Vor Migration: keine Duplikate, 6 Zeilen, alter Index da. Nach `migrate.sh`: genau 1 neue Migration (0090).
+- `entitlements_subject_entitlement_uq` vorhanden & `indisunique=t`; alter Index weg; 0090 im Migrations-Buch.
+- Duplikat-INSERT live → `ERROR 23505 duplicate key value violates … entitlements_subject_entitlement_uq` (zurückgerollt, weiter 6 Zeilen).
+- Neues API-Image: `listening … (auth mode: selfhosted)`, Health 200, keine Startfehler. Auth/Cookie-Smoke
+  (Wegwerf-Probe) → Register 200 + Set-Cookie-Flags, cookie-only `/clubs` 200, anonym 401; Probe danach restlos gelöscht.
+- **Web/iOS unberührt** (reine API-/DB-Änderung; keine Contracts-Änderung).
+
+**Gates grün (vor Deploy):** tsc (api), vitest 298/299 (+2 neue Renn-Tests; 1 rot = vorbestehender Dev-Login-CORS-Test),
+Migration 0090 gegen Wegwerf-DB (Index da, alter weg, Duplikat → 23505, 1 Zeile).
+Hinweis: `db-test.sh` bricht schon auf `main` an einer **unabhängigen** RLS-Deckungs-Assertion ab (identisch ohne 0090) —
+kein `app.*`-Tisch ohne RLS, kein Datenleck, separates Thema.
